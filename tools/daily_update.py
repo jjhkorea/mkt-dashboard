@@ -58,9 +58,9 @@ def chan(src, med):
     return '기타'
 
 
-def build(xlsx, pico):
+def build(wb, pico, kwconv):
+    """kwconv: 네이버 SA·브랜드검색 상담을 (날짜, utm_term, 상담희망, 0.7↑)로 모아 키워드 표(KWD)에 쓴다."""
     recs = []  # (date, ch, bz, fm, o7, hy, ha)
-    wb = openpyxl.load_workbook(xlsx, read_only=True, data_only=True)
     it = wb[wb.sheetnames[0]].iter_rows(values_only=True)
     next(it)
     for r in it:
@@ -70,7 +70,10 @@ def build(xlsx, pico):
         if em == '' or em.endswith('@ohrae.biz') or em.endswith('@zeroeyes.com'): continue
         fm = S(r[1]); bz = S(r[15]); bz = bz if bz in BIZ else '기타'
         hy = S(r[8]) == '네, 희망합니다'
-        recs.append((d, chan(S(r[9]), S(r[10])), bz, fm, S(r[16]).lower() in O7, hy, hy or fm == '빠른상담'))
+        ch = chan(S(r[9]), S(r[10])); o7 = S(r[16]).lower() in O7
+        recs.append((d, ch, bz, fm, o7, hy, hy or fm == '빠른상담'))
+        if ch == '네이버' and S(r[10]).lower() in ('search', 'bsa'):
+            kwconv.append((d, S(r[12]), hy or fm == '빠른상담', o7))
 
     hang = re.compile('[가-힣]'); seen = set()
     for r in csv.DictReader(open(pico, encoding='utf-8-sig')):
@@ -96,15 +99,55 @@ def build(xlsx, pico):
     return O, d0, d1
 
 
-def inject(O):
-    lines = open(HTML, encoding='utf-8').read().split('\n')
-    new = 'const DAILY = ' + json.dumps(O, ensure_ascii=False, separators=(',', ':')) + ';'
-    at = next((i for i, l in enumerate(lines) if l.startswith('const DAILY = ')), None)
+def build_kw(wb, kwconv):
+    """네이버 SA 키워드 × 주차 (2026-01-05 주부터).
+    상담 = 네이버(search·bsa) 상담을 utm_term 으로 센다 (구글 검색광고는 같은 키워드여도 넣지 않는다).
+    광고 = Tableau_광고 네이버 search·브랜드검색 행을 (주차, 캠페인, 키워드)로 합친다. 상담이 1건이라도 있는 키워드만 담는다.
+    결과: {w0, n, k:{키워드:{a:{캠페인:[[주i,노출,클릭,광고비],..]}, v:[[주i,상담,상담희망,0.7↑],..]}}, nk:[[주i,상담,..]](키워드 미기록)}"""
+    W0 = datetime.date(2026, 1, 5)
+    wk = lambda d: (d - W0).days // 7
+    V = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0]))
+    nk = collections.defaultdict(lambda: [0, 0, 0])
+    last = 0
+    for d, term, ha, o7 in kwconv:
+        if d < W0: continue
+        i = wk(d); last = max(last, i)
+        t = nk[i] if term in ('', '-', '(미기록)') else V[term][i]
+        t[0] += 1; t[1] += ha; t[2] += o7
+    A = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0])))
+    ws = next(wb[n] for n in wb.sheetnames if n.endswith('광고'))
+    for r in ws.iter_rows(min_row=2, values_only=True):
+        d = asd(r[0])
+        if not d or d < W0 or S(r[1]).lower() != 'naver': continue
+        ty = S(r[2]).lower()
+        if not (ty == 'search' or ty.startswith('브랜드검색')): continue
+        kw = S(r[5])
+        if kw not in V: continue
+        try: im, ck, co = int(r[6] or 0), int(r[7] or 0), int(r[8] or 0)
+        except (TypeError, ValueError): continue
+        i = wk(d); last = max(last, i)
+        t = A[kw][S(r[3])][i]; t[0] += im; t[1] += ck; t[2] += co
+    out = dict(w0=(W0 - EPOCH).days, n=last + 1, k={},
+               nk=[[i] + v for i, v in sorted(nk.items())])
+    for kw, vs in V.items():
+        out['k'][kw] = dict(v=[[i] + v for i, v in sorted(vs.items())],
+                            a={cp: [[i] + v for i, v in sorted(ws_.items()) if any(v)] for cp, ws_ in A[kw].items()})
+    return out
+
+
+def put_line(lines, name, obj, after):
+    new = f'const {name} = ' + json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + ';'
+    at = next((i for i, l in enumerate(lines) if l.startswith(f'const {name} = ')), None)
     if at is None:
-        at = next(i for i, l in enumerate(lines) if l.startswith('SNAP.TST = ')) + 1
-        lines.insert(at, new)
+        lines.insert(next(i for i, l in enumerate(lines) if l.startswith(after)) + 1, new)
     else:
         lines[at] = new
+
+
+def inject(O, K):
+    lines = open(HTML, encoding='utf-8').read().split('\n')
+    put_line(lines, 'DAILY', O, 'SNAP.TST = ')
+    put_line(lines, 'KWD', K, 'const DAILY = ')
     open(HTML, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
     return lines
 
@@ -139,10 +182,30 @@ def verify(O, lines):
     print('대조 완료: 차이', bad, '건 (0.7↑는 영업 입력 시점 차이로 최근 주차가 1~2건 다를 수 있음)')
 
 
+def verify_kw(K, lines):
+    """KWD 광고 지표를 SNAP.KW(최근 3주, 스냅샷의 네이버 키워드)와 대조"""
+    SNAP = json.loads(next(l for l in lines if l.startswith('const SNAP = '))[13:].rstrip().rstrip(';'))
+    bad = n = 0
+    for w, rows in SNAP.get('KW', {}).items():
+        i = (int(w) - K['w0']) // 7
+        for cp, kw, im, ck, co in rows:
+            if kw not in K['k']: continue
+            n += 1
+            got = next(([x[1], x[2], x[3]] for x in K['k'][kw]['a'].get(cp, []) if x[0] == i), [0, 0, 0])
+            if got != [im, ck, co]: bad += 1; print('  키워드', w, cp, kw, '(KWD, 스냅샷)', got, [im, ck, co])
+    print(f'키워드 광고 대조: {n}줄 중 차이 {bad}줄')
+
+
 if __name__ == '__main__':
     if len(sys.argv) != 3:
         print(__doc__); sys.exit(1)
-    O, d0, d1 = build(sys.argv[1], sys.argv[2])
-    lines = inject(O)
+    wb = openpyxl.load_workbook(sys.argv[1], read_only=True, data_only=True)
+    kwconv = []
+    O, d0, d1 = build(wb, sys.argv[2], kwconv)
+    K = build_kw(wb, kwconv)
+    lines = inject(O, K)
     print(f'DAILY 주입: {d0} ~ {d1} ({O["n"]}일, 상담 {sum(O["tot"]):,}건)')
+    print(f'KWD 주입: 2026 {K["n"]}주, 전환 키워드 {len(K["k"])}개, '
+          f'키워드 상담 {sum(x[1] for v in K["k"].values() for x in v["v"])}건 · 미기록 {sum(x[1] for x in K["nk"])}건')
     verify(O, lines)
+    verify_kw(K, lines)
