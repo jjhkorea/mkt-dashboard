@@ -1023,25 +1023,95 @@ function setKwTab(t){ KW_TAB = t; vAd(); }
 const _kwRows = wk => (D.KW[wk]||[])
   .filter(r => r.m === '네이버' && /search/i.test(r.ty||'') && r.kw && r.kw !== '(미기록)' && r.kw !== '-');
 
+/* 키워드 표 정렬·필터 (상담인입 순·클릭 순 공통)
+   · 머리글을 누르면 그 지표로 정렬, 한 번 더 누르면 반대로 (빈 값은 항상 아래)
+   · 머리글 아래 칸에 입력하면 필터: 글자 열은 '포함', 숫자 열은 기본 '이상' (<, <=, >, =, 10~50 도 됨) */
+const KW_COLS = [['cp','캠페인','t'],['kw','키워드','t'],['im','노출','n'],['ck','클릭','n'],['co','광고비','n'],
+  ['cpc','CPC','n'],['ctr','CTR','n'],['cpa','CPA','n'],['cv','상담인입','n'],['ha','상담희망','n'],['o7','0.7↑','n']];
+const KW_SORT = { cv:{k:'cv', dir:-1}, clk:{k:'ck', dir:-1} };
+const KW_F = { cv:{}, clk:{} };
+let _kw = null;                                    // 지금 그려진 표 {rows, mode, cols}
+const _kwTxt = h => String(h == null ? '' : h).replace(/<[^>]*>/g, '');
+function _kwPass(r, k, f){
+  f = String(f || '').trim(); if (!f) return true;
+  const col = KW_COLS.find(c => c[0] === k);
+  if (col[2] === 't') return _kwTxt(r[k]).toLowerCase().includes(f.toLowerCase());
+  const v = r[k]; if (v == null) return false;
+  const num = x => parseFloat(String(x).replace(/[,%\s원]/g, ''));
+  const rg = f.match(/^([\d.,]+)\s*[~\-]\s*([\d.,]+)$/);
+  if (rg) return v >= num(rg[1]) && v <= num(rg[2]);
+  const m = f.match(/^(<=|>=|<|>|=)?\s*([\d.,%원\s]+)$/); if (!m) return true;
+  const x = num(m[2]); if (!isFinite(x)) return true;
+  return { '<':v < x, '<=':v <= x, '>':v > x, '=':v === x }[m[1]] ?? v >= x;
+}
+function _kwView(){
+  const {rows, mode} = _kw, F = KW_F[mode], S = KW_SORT[mode];
+  const out = rows.filter(r => Object.keys(F).every(k => _kwPass(r, k, F[k])));
+  const isT = KW_COLS.find(c => c[0] === S.k)[2] === 't';
+  const key = r => isT ? _kwTxt(r[S.k]) : r[S.k];
+  out.sort((x, y) => {
+    const a = key(x), b = key(y);
+    if (a == null && b == null) return 0; if (a == null) return 1; if (b == null) return -1;
+    const d = isT ? a.localeCompare(b) * S.dir : (a - b) * S.dir;
+    if (d) return d;
+    /* 같으면: 상담 많은 순 → CPA 낮은 순 → 광고비 큰 순 */
+    return (y.cv - x.cv) || ((x.cpa ?? 1e15) - (y.cpa ?? 1e15)) || (y.co - x.co);
+  });
+  return out;
+}
+function _kwHead(){
+  const {mode, cols} = _kw, S = KW_SORT[mode], F = KW_F[mode];
+  const hot = { cv:['cpa','cv'], clk:['ck','cpc'] }[mode];
+  const th = cols.map(([k, lb]) => {
+    const on = S.k === k, arrow = on ? (S.dir < 0 ? ' ▼' : ' ▲') : '';
+    return `<th onclick="kwSort('${k}')" style="cursor:pointer;user-select:none;${on||hot.includes(k)?'color:#6d28d9;':''}${k==='kw'?'text-align:left;':''}"
+      title="눌러서 ${lb} 정렬">${lb}${arrow}</th>`; }).join('');
+  const fl = cols.map(([k, lb, t]) => `<th style="padding:3px 4px;background:#fff">
+      <input value="${String(F[k] || '').replace(/"/g, '&quot;')}" oninput="kwFilt('${k}', this.value)"
+        placeholder="${t === 't' ? '포함' : '≥'}" title="${t === 't' ? lb + '에 이 글자가 포함된 것' : '예: 3 (3 이상) · <5000 · 10~50'}"
+        style="width:100%;min-width:46px;border:1px solid var(--line);border-radius:6px;padding:3px 5px;font:inherit;font-size:11px;text-align:${t==='t'?'left':'right'}"></th>`).join('');
+  return [th, fl];
+}
+function _kwBodyRows(){
+  const {mode, cols, rows} = _kw, out = _kwView();
+  const b = (on, v) => on ? `<b>${v}</b>` : v, dash = '<span class="muted">–</span>';
+  const cvOn = mode === 'cv', ckOn = mode === 'clk';
+  const cell = (r, k) => ({
+    cp:r.cp, kw:r.kw, im:z0(r.im), ck:b(ckOn, z0(r.ck)), co:z0(r.co),
+    cpc:b(ckOn, r.cpc != null ? nf(r.cpc) : dash), ctr:r.ctr != null ? r.ctr.toFixed(2) + '%' : dash,
+    cpa:b(cvOn, r.cpa != null ? nf(r.cpa) : dash), cv:b(cvOn, r.cv ? nf(r.cv) : dash), ha:z0(r.ha), o7:z0(r.o7) })[k];
+  if (!out.length) return `<tr><td colspan="${cols.length}" style="text-align:center;color:var(--dim);padding:18px">필터에 맞는 키워드가 없습니다.</td></tr>`;
+  const T = out.reduce((a, r) => { ['im','ck','co','cv','ha','o7'].forEach(k => a[k] += r[k] || 0); return a; },
+    { im:0, ck:0, co:0, cv:0, ha:0, o7:0 });
+  const tot = { im:nf(T.im), ck:nf(T.ck), co:nf(T.co), cpc:T.ck ? nf(T.co / T.ck) : '—',
+    ctr:T.im ? (T.ck / T.im * 100).toFixed(2) + '%' : '—', cpa:T.cv ? nf(T.co / T.cv) : dash,
+    cv:T.cv ? nf(T.cv) : dash, ha:nf(T.ha), o7:nf(T.o7) };
+  const lbl = out.length < rows.length ? `필터 결과 ${out.length}개 합계 <span class="muted" style="font-weight:400">/ 전체 ${rows.length}개</span>` : `${rows.length}개 합계`;
+  return out.map(r => `<tr>${cols.map(([k]) => `<td${k==='kw'?' style="text-align:left"':''}>${cell(r, k)}</td>`).join('')}</tr>`).join('')
+    + `<tr class="tot"><td colspan="2">${lbl}</td>${cols.slice(2).map(([k]) => `<td>${tot[k]}</td>`).join('')}</tr>`;
+}
+function kwSort(k){
+  const S = KW_SORT[_kw.mode], t = KW_COLS.find(c => c[0] === k)[2];
+  if (S.k === k) S.dir = -S.dir;
+  else { S.k = k; S.dir = (t === 't' || k === 'cpa' || k === 'cpc') ? 1 : -1; }   // 글자·단가는 오름차순부터
+  const [th] = _kwHead();
+  document.querySelector('#kwtbl thead tr').innerHTML = th;
+  document.getElementById('kwtb').innerHTML = _kwBodyRows();
+}
+function kwFilt(k, v){
+  KW_F[_kw.mode][k] = v;
+  document.getElementById('kwtb').innerHTML = _kwBodyRows();
+}
 function kwBody(rows, mode, note){
   if (!rows.length) return '<div class="note">해당 기간 네이버 SA 키워드 데이터가 없습니다.</div>';
-  const b = (on, v) => on ? `<b>${v}</b>` : v;
-  const T = rows.reduce((a,r)=>({co:a.co+r.co, im:a.im+r.im, ck:a.ck+r.ck, cv:a.cv+r.cv}), {co:0,im:0,ck:0,cv:0});
-  const cvOn = mode === 'cv', ckOn = mode === 'clk', q = rows.length && rows[0].ha != null;
-  return `<table><thead><tr><th>캠페인</th><th>키워드</th><th>노출</th><th${ckOn?' style="color:#6d28d9"':''}>클릭</th>
-      <th>광고비</th><th${ckOn?' style="color:#6d28d9"':''}>CPC</th><th>CTR</th>
-      <th${cvOn?' style="color:#6d28d9"':''}>CPA</th><th${cvOn?' style="color:#6d28d9"':''}>상담인입</th>${q?'<th>상담희망</th><th>0.7↑</th>':''}</tr></thead><tbody>
-    ${rows.map(r=>`<tr><td>${r.cp}</td><td style="text-align:left">${r.kw}</td>
-      <td>${z0(r.im)}</td><td>${b(ckOn, z0(r.ck))}</td><td>${z0(r.co)}</td>
-      <td>${b(ckOn, r.ck?nf(r.co/r.ck):'<span class="muted">–</span>')}</td>
-      <td>${r.im?(r.ck/r.im*100).toFixed(2)+'%':'<span class="muted">–</span>'}</td>
-      <td>${b(cvOn, r.cv?nf(r.co/r.cv):'<span class="muted">–</span>')}</td>
-      <td>${b(cvOn, r.cv?nf(r.cv):'<span class="muted">–</span>')}</td>${q?`<td>${z0(r.ha)}</td><td>${z0(r.o7)}</td>`:''}</tr>`).join('')}
-    <tr class="tot"><td colspan="2">상위 ${rows.length} 합계</td><td>${nf(T.im)}</td><td>${nf(T.ck)}</td>
-      <td>${nf(T.co)}</td><td>${T.ck?nf(T.co/T.ck):'—'}</td>
-      <td>${T.im?(T.ck/T.im*100).toFixed(2)+'%':'—'}</td>
-      <td>${T.cv?nf(T.co/T.cv):'<span class="muted">–</span>'}</td>
-      <td>${T.cv?nf(T.cv):'<span class="muted">–</span>'}</td>${q?`<td>${nf(rows.reduce((s,r)=>s+r.ha,0))}</td><td>${nf(rows.reduce((s,r)=>s+r.o7,0))}</td>`:''}</tr></tbody></table>${note}`;
+  const q = rows[0].ha != null;
+  /* 광고비 0(브랜드검색 정액 등)이면 단가를 0으로 두지 않고 비운다 — CPA 낮은 순 정렬 맨 위로 오는 것 방지 */
+  rows = rows.map(r => ({ ...r, cpc: r.ck && r.co ? r.co / r.ck : null, ctr: r.im ? r.ck / r.im * 100 : null,
+    cpa: r.cv && r.co ? r.co / r.cv : null }));
+  _kw = { rows, mode, cols: KW_COLS.filter(([k]) => q || (k !== 'ha' && k !== 'o7')) };
+  const [th, fl] = _kwHead();
+  return `<table id="kwtbl"><thead><tr>${th}</tr><tr>${fl}</tr></thead><tbody id="kwtb">${_kwBodyRows()}</tbody></table>
+    <div class="note" style="margin-top:6px">머리글을 누르면 그 지표로 정렬(다시 누르면 반대) · 아래 칸은 필터: 글자는 포함, 숫자는 이상(&lt;5000 · 10~50 도 가능) · 광고비가 0으로 잡히는 브랜드검색(정액)은 CPC·CPA를 비워 둡니다</div>${note}`;
 }
 
 /* 상담인입 순 기간: 기본은 마감 주차 1주. KWD 주차 i = D.W 인덱스 (둘 다 2026-01-05 주부터) */
