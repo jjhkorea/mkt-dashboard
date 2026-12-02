@@ -1087,7 +1087,10 @@ function _kwBodyRows(){
     ctr:T.im ? (T.ck / T.im * 100).toFixed(2) + '%' : '—', cpa:T.cv ? nf(T.co / T.cv) : dash,
     cv:T.cv ? nf(T.cv) : dash, ha:nf(T.ha), o7:nf(T.o7) };
   const lbl = out.length < rows.length ? `필터 결과 ${out.length}개 합계 <span class="muted" style="font-weight:400">/ 전체 ${rows.length}개</span>` : `${rows.length}개 합계`;
-  return out.map(r => `<tr>${cols.map(([k]) => `<td${k==='kw'?' style="text-align:left"':''}>${cell(r, k)}</td>`).join('')}</tr>`).join('')
+  _kwShown = out;
+  const pick = mode === 'cv', selKw = pick ? kwTrKey() : null;
+  return out.map((r, j) => `<tr${pick ? ` onclick="kwPick(${j})" style="cursor:pointer;${r.kw === selKw ? 'background:#f3efff;' : ''}" title="눌러서 아래에 이 키워드 추이 보기"` : ''}>${cols.map(([k]) =>
+      `<td${k==='kw'?' style="text-align:left"':''}>${k === 'kw' && r.kw === selKw ? '<b style="color:#6d28d9">▸ ' + r.kw + '</b>' : cell(r, k)}</td>`).join('')}</tr>`).join('')
     + `<tr class="tot"><td colspan="2">${lbl}</td>${cols.slice(2).map(([k]) => `<td>${tot[k]}</td>`).join('')}</tr>`;
 }
 function kwSort(k){
@@ -1097,10 +1100,12 @@ function kwSort(k){
   const [th] = _kwHead();
   document.querySelector('#kwtbl thead tr').innerHTML = th;
   document.getElementById('kwtb').innerHTML = _kwBodyRows();
+  if (_kw.mode === 'cv') kwTrendDraw();
 }
 function kwFilt(k, v){
   KW_F[_kw.mode][k] = v;
   document.getElementById('kwtb').innerHTML = _kwBodyRows();
+  if (_kw.mode === 'cv') kwTrendDraw();
 }
 function kwBody(rows, mode, note){
   if (!rows.length) return '<div class="note">해당 기간 네이버 SA 키워드 데이터가 없습니다.</div>';
@@ -1140,6 +1145,95 @@ function kwCvRows(a, b){
   }
   return out.sort((x, y) => y.cv - x.cv || y.co - x.co);
 }
+/* ── 전환 키워드 상세 추이 (상담인입 순 표 바로 아래) ──
+   대상 = 위 표에 지금 보이는 키워드(기간·필터 반영). 행을 누르면 그 키워드, '표 합계'는 보이는 키워드 전부를 더한 값.
+   단위 = 주별(KWD). 진행중인 주는 빼고 마감 주차까지. 상담은 utm_term 기준이라 클릭한 주와 상담한 주가 다를 수 있다. */
+const KW_TR = { kw:null, span:12, met:'cpa' };
+let _kwShown = [];
+const KW_TR_MET = [['im','노출'],['ck','클릭'],['co','광고비'],['ctr','CTR'],['cpc','CPC'],['cpa','CPA'],['cvr','클릭→상담 전환율']];
+/* 선택 키워드: 표에 없으면(필터·기간 변경) 표 1위로 */
+function kwTrKey(){
+  if (KW_TR.kw === '__ALL__') return '__ALL__';
+  const vis = (_kwShown || []).map(r => r.kw);
+  return vis.includes(KW_TR.kw) ? KW_TR.kw : (vis[0] || null);
+}
+function kwPick(j){ const r = _kwShown[j]; if (!r) return; KW_TR.kw = r.kw;
+  document.getElementById('kwtb').innerHTML = _kwBodyRows(); kwTrendDraw(); }
+function kwTrSet(k, v){ KW_TR[k] = v;
+  if (k === 'kw') document.getElementById('kwtb').innerHTML = _kwBodyRows();
+  kwTrendDraw(); }
+/* 키워드 묶음 × 주차 → 노출·클릭·광고비·상담 */
+function kwSeries(kws, ws){
+  const pos = new Map(ws.map((w, j) => [w, j])), z = () => ws.map(() => 0);
+  const S = { im:z(), ck:z(), co:z(), cv:z() };
+  for (const kw of kws){ const K = KWD.k[kw]; if (!K) continue;
+    for (const [i, c] of K.v){ const j = pos.get(i); if (j != null) S.cv[j] += c; }
+    for (const cp in K.a) for (const [i, x, y, c] of K.a[cp]){ const j = pos.get(i);
+      if (j != null){ S.im[j] += x; S.ck[j] += y; S.co[j] += c; } } }
+  return S;
+}
+/* 파생 지표: 0으로 나누면 null(–). 광고비 0(브랜드검색 정액)이면 단가도 비운다 */
+const kwDer = (m, im, ck, co, cv) => ({
+  im, ck, co, cv,
+  ctr: im ? ck / im * 100 : null, cpc: ck && co ? co / ck : null,
+  cpa: cv && co ? co / cv : null, cvr: ck ? cv / ck * 100 : null })[m];
+const kwFmt = (m, v) => v == null ? '<span class="muted">–</span>'
+  : (m === 'ctr' || m === 'cvr') ? v.toFixed(2) + '%' : (m === 'cv' || m === 'im' || m === 'ck' || m === 'co') ? z0(v) : nf(v);
+function kwTrendDraw(){
+  const el = document.getElementById('kwtrend'); if (!el || typeof KWD === 'undefined') return;
+  const {W, li} = D, vis = (_kwShown || []).map(r => r.kw), key = kwTrKey();
+  if (!vis.length || !key){ el.innerHTML = ''; return; }
+  const kws = key === '__ALL__' ? vis : [key];
+  const a0 = KW_TR.span === 'ytd' ? 0 : Math.max(0, li - KW_TR.span + 1);
+  const ws = []; for (let i = a0; i <= li; i++) ws.push(i);
+  const S = kwSeries(kws, ws), sum = k => S[k].reduce((t, v) => t + v, 0);
+  const [pa, pb] = kwRange();                                         // 위 표의 기간 = 보라 배경
+  const val = (m, j) => kwDer(m, S.im[j], S.ck[j], S.co[j], S.cv[j]);
+  const tot = m => kwDer(m, sum('im'), sum('ck'), sum('co'), sum('cv'));
+  const bg = i => i >= pa && i <= pb ? ' style="background:#f3efff"' : '';
+  const ROWS = [['im','노출'],['ck','클릭'],['co','광고비'],['ctr','CTR'],['cpc','CPC'],['cv','상담인입'],['cpa','CPA'],['cvr','클릭→상담 전환율']];
+  const name = key === '__ALL__' ? `표에 보이는 키워드 합계 (${vis.length}개)` : key;
+  const cps = key === '__ALL__' ? '' : Object.keys((KWD.k[key] || {}).a || {}).join(', ');
+  el.innerHTML = `
+    <h3 style="margin:16px 0 2px;font-size:13px">전환 키워드 상세 추이 <span class="muted" style="font-weight:400">위 표의 행을 누르면 그 키워드로 바뀝니다</span></h3>
+    <div style="display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:6px 0 8px">
+      <select onchange="kwTrSet('kw', this.value)" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;max-width:100%">
+        <option value="__ALL__" ${key==='__ALL__'?'selected':''}>표에 보이는 키워드 합계 (${vis.length}개)</option>
+        ${vis.map(k => `<option value="${k.replace(/"/g,'&quot;')}" ${k===key?'selected':''}>${k}</option>`).join('')}
+      </select>
+      <div class="seg allseg" style="margin:0">${[[12,'최근 12주'],[26,'최근 26주'],['ytd','올해']].map(([k, v]) =>
+        `<button class="${KW_TR.span===k?'on':''}" onclick="kwTrSet('span', ${typeof k === 'number' ? k : "'ytd'"})">${v}</button>`).join('')}</div>
+    </div>
+    <div class="note" style="margin-bottom:6px"><b>${name}</b>${cps ? ` · 캠페인 ${cps}` : ''} · ${md(W[a0])}주 ~ ${md(W[li])}주 ·
+      상담 ${nf(sum('cv'))}건 · 광고비 ${nf(sum('co'))}원 · 보라 배경 = 위 표 기간</div>
+    <div class="seg allseg" style="margin:0 0 6px">${KW_TR_MET.map(([k, v]) =>
+      `<button class="${KW_TR.met===k?'on':''}" onclick="kwTrSet('met','${k}')">${v}</button>`).join('')}</div>
+    <div style="height:260px"><canvas id="kw_tr"></canvas></div>
+    <div class="tblwrap" style="margin-top:8px"><table style="min-width:520px"><thead><tr><th>지표</th>
+      ${ws.map(i => `<th${bg(i)}>${md(W[i])}주</th>`).join('')}<th>기간 합계</th></tr></thead><tbody>
+      ${ROWS.map(([m, lb]) => `<tr${m==='cv'||m==='cpa'?' class="lav"':''}><td>${lb}</td>
+        ${ws.map((i, j) => `<td${bg(i)}>${kwFmt(m, val(m, j))}</td>`).join('')}<td><b>${kwFmt(m, tot(m))}</b></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="note" style="margin-top:6px">CTR = 클릭÷노출 · CPC = 광고비÷클릭 · CPA = 광고비÷상담인입 · 전환율 = 상담인입÷클릭 · 0으로 나누면 – ·
+      키워드가 여러 캠페인에 있으면 합산 · 상담은 utm_term 기준이라 클릭한 주와 상담한 주가 다를 수 있고(클릭 0인 주에 상담), 키워드 미기록 상담은 빠집니다 ·
+      광고비 0으로 잡히는 브랜드검색(정액)은 CPC·CPA를 비웁니다.</div>`;
+  const met = KW_TR.met, lbl = KW_TR_MET.find(x => x[0] === met)[1], pctM = met === 'ctr' || met === 'cvr';
+  const opt = baseOpt(false, { y1:{ position:'right', ticks:T10, grid:{display:false}, beginAtZero:true } }, { bars:'total' });
+  opt.scales.y.title = { display:true, text:'상담인입', font:{size:10}, color:'#9aa1b1' };
+  opt.scales.y.ticks = { ...T10, precision:0 };                     // 상담은 건수라 소수 눈금 없이
+  opt.scales.y1.title = { display:true, text:lbl, font:{size:10}, color:'#9aa1b1' };
+  opt.plugins.tooltip = { callbacks:{ label: c => {
+    const v = c.parsed.y; if (v == null) return c.dataset.label + ': –';
+    if (c.dataset.yAxisID === 'y1') return lbl + ': ' + (pctM ? v.toFixed(2) + '%' : Math.round(v).toLocaleString());
+    return '상담인입: ' + v; } } };
+  mk('kw_tr', { type:'bar', data:{ labels: ws.map(i => md(W[i])), datasets:[
+      { label:'상담인입', data: S.cv, backgroundColor: ws.map(i => i >= pa && i <= pb ? '#7c3aed' : '#c4b5fd'),
+        borderRadius:3, yAxisID:'y', order:2 },
+      { type:'line', label:lbl, data: ws.map((_, j) => val(met, j)), borderColor:'#f59e0b', backgroundColor:'#f59e0b',
+        spanGaps:true, tension:.3, pointRadius:3, pointBackgroundColor:'#fff', pointBorderWidth:2, borderWidth:2.5, yAxisID:'y1', order:1 } ]},
+    options: opt, plugins:[LBL] });
+}
+
 /* 최근 8주 키워드 × 주차 상담 표: 어느 주에 어떤 키워드가 전환됐는지 한눈에 */
 function kwMatrix(){
   const {W, li} = D, ws = []; for (let i = Math.max(0, li - 7); i <= li; i++) ws.push(i);
@@ -1188,7 +1282,9 @@ function kwTable(){
       ${nv - kwCv - nk > 0 ? `· 나머지 ${nf(nv - kwCv - nk)}건은 검색광고 외 네이버 유입입니다.` : ''}<br>
       ※ 상담은 <b>utm_term</b>으로 붙입니다(utm_campaign 오태깅과 무관). 키워드가 여러 캠페인에 걸려 있으면 캠페인을 묶어 한 줄로 적습니다.
       구글 검색광고 상담은 키워드가 같아도 넣지 않습니다. <b>제로아이즈</b> 등 브랜드 검색은 광고가 새로 만든 수요가 아닌 점을 감안해서 보세요.</div>`;
-    return `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:0 6px">${seg}${sel}</div>` + kwBody(rows, 'cv', per) + kwMatrix();
+    setTimeout(kwTrendDraw, 0);                     // 표가 DOM에 붙은 뒤 차트를 그린다
+    return `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:0 6px">${seg}${sel}</div>` + kwBody(rows, 'cv', per)
+      + `<div id="kwtrend" style="margin-top:6px"></div>` + kwMatrix();
   }
   const rows = _kwRows(W[li]).map(r=>({...r, cv:0})).sort((a,b)=>b.ck-a.ck).slice(0,20);
   const skipped = (D.KW[W[li]]||[]).filter(r => r.m === '네이버' && /search/i.test(r.ty||'') && (!r.kw || r.kw === '(미기록)' || r.kw === '-'));
