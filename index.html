@@ -80,6 +80,9 @@ tbody tr:hover{background:#fafbfd}
 /* 채널을 누르면 펴지는 캠페인 줄 */
 .cmpt{color:#9aa2b1;font-size:9px;margin-left:4px}
 tr.cmp td{background:#fafbfd;font-size:11px}
+/* 돈만 쓰고 상담이 안 붙는 캠페인 */
+tr.cmpz td{background:#fff7f4}
+tr.cmpz td:first-child{color:#c2410c}
 .sub2{display:block;font-size:10px;color:#b6bcc8;letter-spacing:-.2px;margin-top:1px;font-weight:400}
 
 .bizgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
@@ -1730,24 +1733,29 @@ function wkCh(){
   const {W, C, li, pi} = D, idx = wkIdx12(), L = idx.map(i => md(W[i]));
   const qi = Math.max(0, li - 2);                           // 전전주
 
-  /* 채널 밑에 접어둘 캠페인 줄 — 이번 주 상담이 많은 순으로 5개.
-     캠페인 이름이 곧 업종이라(studycafe·pingpong…) 어디서 들어왔는지 바로 보인다.
+  /* 채널 밑에 접어둘 캠페인 줄.
+     세 주 안에 돈을 썼거나 상담이 붙은 캠페인은 하나도 빼지 않는다 —
+     신규로 등록한 캠페인이 첫 주에 상담 0이어도 여기 보여야 하기 때문.
+     차례 : 이번 주 상담 많은 순 → 광고비 큰 순.
      상담희망·0.7 은 캠페인 단위로 안 쌓이므로 비운다. */
   const campRows = ch => {
     const pre = ch + '|', src = (typeof CAMP !== 'undefined' && CAMP.camp) || {};
+    const g = (a, i) => (a || [])[i] || 0;
     const rows = Object.keys(src).filter(k => k.indexOf(pre) === 0)
       .map(k => ({ cp: k.slice(pre.length), e: src[k] }))
-      .filter(x => x.e && x.e.cv &&
-        ((x.e.cv[li]||0) || (x.e.cv[pi]||0) || (x.e.cv[qi]||0) || ((x.e.cost||[])[li]||0) > 0))
-      .sort((a, b) => ((b.e.cv[li]||0) - (a.e.cv[li]||0)) ||
-                      (((b.e.cost||[])[li]||0) - ((a.e.cost||[])[li]||0)))
-      .slice(0, 5);
+      .filter(x => x.e && (g(x.e.cv,li) || g(x.e.cv,pi) || g(x.e.cv,qi) ||
+                           g(x.e.cost,li) || g(x.e.cost,pi) || g(x.e.cost,qi)))
+      .sort((a, b) => (g(b.e.cv,li) - g(a.e.cv,li)) || (g(b.e.cost,li) - g(a.e.cost,li)));
     return rows.map(({ cp, e }) => {
-      const cur = e.cv[li]||0, prv = e.cv[pi]||0, pp = e.cv[qi]||0, d = cur - prv;
-      const co = (e.cost||[])[li] || 0;
-      const sub = (co ? '광고비 ' + Math.round(co/10000) + '만' : '광고비 –') +
-                  (cur && co ? ' · 1건당 ' + Math.round(co/cur/1000) + '천원' : '');
-      return `<tr class="cmp" data-cmp="${ch}" style="display:none">
+      const cur = g(e.cv,li), prv = g(e.cv,pi), pp = g(e.cv,qi), d = cur - prv;
+      const co = g(e.cost,li), co3 = co + g(e.cost,pi) + g(e.cost,qi);
+      const cv3 = cur + prv + pp;
+      /* 세 주 내내 돈만 쓰고 상담이 0이면 눈에 띄게 표시한다 */
+      const dead = co3 >= 100000 && cv3 === 0;
+      const sub = (co ? '광고비 ' + Math.round(co/10000) + '만' : (g(e.cost,pi)||g(e.cost,qi) ? '이번 주 집행 없음' : '광고비 –')) +
+                  (cur && co ? ' · 1건당 ' + Math.round(co/cur/1000) + '천원' : '') +
+                  (dead ? ' · 3주 상담 0' : '');
+      return `<tr class="cmp${dead ? ' cmpz' : ''}" data-cmp="${ch}" style="display:none">
         <td style="padding-left:46px;color:#9ca3af">· ${cp}<span class="shr">${sub}</span></td>
         <td class="old2">${z0(pp)}</td><td class="old2">${z0(prv)}</td><td><b>${z0(cur)}</b></td>
         <td>${d===0 ? '<span class="neu dt">0</span>'
