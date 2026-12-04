@@ -122,6 +122,56 @@ canvas{max-height:100%}
 .hbar b{position:absolute;left:9px;font-size:12px;color:#1a1d29}
 .hsub{font-size:11px;color:var(--dim);text-align:right}
 @media(max-width:900px){.hrow{grid-template-columns:110px 1fr 90px}}
+
+/* 페이지 속 행동 — 비중 막대 + 추이 */
+.bars{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.brow{display:grid;grid-template-columns:168px 1fr 88px 180px;align-items:center;gap:12px}
+.blb{font-size:12px;font-weight:600;min-width:0}
+.bno{display:inline-block;width:16px;color:#c9cedb;font-size:10px;font-weight:500}
+.bsub{display:block;font-size:10px;color:#aab0bf;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bbar{background:#f4f5f9;border-radius:5px;height:22px;overflow:hidden}
+.bfill{height:100%;border-radius:5px;transition:width .2s}
+.bpc{font-size:16px;font-weight:800;text-align:right;letter-spacing:-.5px;line-height:1.1}
+.bnum{display:block;font-size:10px;color:#b9bfcc;font-weight:500;letter-spacing:0}
+.bnum2{color:#c9cedb;font-weight:400;font-size:11px}
+.bex{display:flex;align-items:center;gap:7px;min-width:0}
+.spk{flex:1;min-width:52px;height:26px;display:block}
+.dup{color:#12b76a;font-size:11px;font-weight:700;white-space:nowrap}
+.ddn{color:#e8604c;font-size:11px;font-weight:700;white-space:nowrap}
+.dq{color:#c9cedb;font-size:11px;font-weight:500;white-space:nowrap}
+.unit{font-size:13px;font-weight:600;color:var(--dim);margin-left:2px}
+.splitline{height:1px;background:var(--line);margin:16px 0 0}
+@media(max-width:1100px){.brow{grid-template-columns:120px 1fr 76px}.bex{display:none}}
+
+/* 퍼널 */
+.fn{margin-top:14px}
+.fnrow{display:grid;grid-template-columns:168px 1fr 180px;align-items:center;gap:12px}
+.fnlb{font-size:13px;font-weight:700;min-width:0}
+.fnsub{display:block;font-size:10px;color:#aab0bf;font-weight:400;line-height:1.35;margin-top:2px}
+.fnwrap{display:flex;justify-content:center}
+.fnseg{height:44px;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:4px;
+  color:#fff;min-width:64px;transition:width .25s}
+.fnseg b{font-size:19px;font-weight:800;letter-spacing:-.6px}
+.fnseg span{font-size:11px;opacity:.85;font-weight:600}
+.fnsp{display:flex;align-items:center;gap:7px;min-width:0}
+.fnar{display:grid;grid-template-columns:168px 1fr 180px;gap:12px;font-size:11.5px;color:#6b7280;padding:5px 0}
+.fnart{grid-column:2;text-align:center}
+.fnard{display:inline-block;color:#c9cedb;margin-right:5px;font-weight:700}
+.fnend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.fnend>div{text-align:center}
+.fnend span{display:block;font-size:11px;color:var(--dim);margin-bottom:3px}
+.fnend b{font-size:21px;font-weight:800;letter-spacing:-.8px;color:#4c1d95}
+.fnend small{font-size:11px;font-weight:600;color:var(--dim);margin-left:2px}
+.fntb{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+.fntb th{background:#f7f8fb;padding:7px 6px;font-weight:600;color:var(--dim);border-bottom:1px solid var(--line);text-align:center}
+.fntb th.on{background:#ede9fe;color:#5b21b6}
+.fntb th:first-child{text-align:left;width:140px}
+.fntb td{padding:7px 6px;text-align:center;border-bottom:1px solid #f1f2f6;font-variant-numeric:tabular-nums}
+.fntb td.nm{text-align:left;font-weight:600;background:#fff}
+.fntb tr.rt td{background:#fafbfd;color:#6b7280;font-size:11.5px}
+.fntb tr.rt td.nm{color:#374151}
+@media(max-width:1100px){.fnrow,.fnar{grid-template-columns:120px 1fr}.fnsp{display:none}
+  .fnend{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -337,11 +387,11 @@ function render(){
         <br><span class="muted">상담인입은 다 들어와 있습니다. 광고·GA를 채운 뒤 다시 뽑아야 CPA·전환율을 쓸 수 있습니다.</span></div>`;
     })()}
     <div class="tabs">
-      ${[['day','주간 요약'],['all','전체'],['consult','상담인입'],['ad','광고'],['ga','공홈 GA']]
+      ${[['day','주간 요약'],['funnel','퍼널'],['all','전체'],['consult','상담인입'],['ad','광고'],['ga','공홈 GA']]
         .map(([k,v]) => `<button class="${TAB===k?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}
     </div>
     <div id="body"></div>`;
-  ({consult:vConsult, ad:vAd, ga:vGa, day:vDay, all:vAll})[TAB]();
+  ({consult:vConsult, ad:vAd, ga:vGa, day:vDay, all:vAll, funnel:vFunnel})[TAB]();
 }
 function go(t){ TAB = t; render(); window.scrollTo(0, 0); }
 
@@ -1316,157 +1366,338 @@ function kwTable(){
   return seg + kwBody(rows, 'clk', per);
 }
 
-const GSEC = {"weeks":[46251,46258,46265,46272,46279,46286,46293,46300,46307,46314,46321,46328,46335,46342,46349,46356],"sec":{"study-cafe-hero":{"c":[0,0,0,0,0,0,0,0,309,499,479,510,573,575,642,436],"u":[0,0,0,0,0,0,0,0,238,398,366,407,459,430,478,326]},"study-cafe-feature":{"c":[0,0,0,0,0,0,0,0,64,137,106,68,111,113,132,83],"u":[0,0,0,0,0,0,0,0,56,112,86,64,95,92,112,77]},"study-cafe-barrier-free":{"c":[0,0,0,0,0,0,0,0,59,121,93,65,97,103,92,54],"u":[0,0,0,0,0,0,0,0,52,101,78,61,83,85,79,49]},"study-cafe-coupon":{"c":[0,0,0,0,0,0,0,0,48,85,73,42,79,81,84,52],"u":[0,0,0,0,0,0,0,0,43,73,60,39,69,71,72,48]},"study-cafe-bridge":{"c":[0,0,0,0,0,0,0,0,30,66,58,36,59,65,63,41],"u":[0,0,0,0,0,0,0,0,26,57,45,33,52,58,54,39]},"study-cafe-sales":{"c":[0,0,0,0,0,0,0,0,33,68,62,36,67,75,70,45],"u":[0,0,0,0,0,0,0,0,29,62,49,35,59,67,59,42]},"study-cafe-interview":{"c":[0,0,0,0,0,0,0,0,27,55,49,29,43,52,52,35],"u":[0,0,0,0,0,0,0,0,23,50,36,27,40,47,47,33]},"study-cafe-statement":{"c":[0,0,0,0,0,0,0,0,24,51,43,23,38,48,42,30],"u":[0,0,0,0,0,0,0,0,20,47,34,23,35,43,37,28]},"study-cafe-addon":{"c":[0,0,0,0,0,0,0,0,19,49,35,22,37,46,34,28],"u":[0,0,0,0,0,0,0,0,18,45,27,22,34,41,30,26]},"study-cafe-shops":{"c":[0,0,0,0,0,0,0,0,17,42,27,20,28,41,30,23],"u":[0,0,0,0,0,0,0,0,16,37,21,20,25,37,26,21]},"study-cafe-contact":{"c":[0,0,0,0,0,0,0,0,13,33,24,19,25,35,26,18],"u":[0,0,0,0,0,0,0,0,12,30,18,19,23,32,24,18]}},"cta":{"pingpong-top":{"c":[0,0,0,0,119,249,156,214,185,210,134,143,133,105,134,96],"u":[0,0,0,0,111,233,145,199,169,185,121,128,121,99,123,89]},"study-cafe-top":{"c":[0,0,0,0,67,121,83,82,73,75,54,75,76,82,111,49],"u":[0,0,0,0,60,109,75,72,68,63,52,68,73,62,88,45]},"promo-popup":{"c":[0,0,0,0,0,122,157,180,150,116,109,113,107,76,107,86],"u":[0,0,0,0,0,95,112,133,114,90,83,81,79,66,83,79]},"floating":{"c":[0,0,0,0,0,3,15,3,13,6,0,1,7,5,3,4],"u":[0,0,0,0,0,3,14,3,3,4,0,1,5,4,3,4]},"golf-top":{"c":[0,0,0,0,14,27,15,22,27,32,17,24,23,33,25,9],"u":[0,0,0,0,12,20,13,22,27,31,15,20,23,29,22,9]},"floating-mobile":{"c":[0,0,0,0,6,10,20,15,11,21,11,11,11,14,11,7],"u":[0,0,0,0,6,10,19,13,8,18,11,10,10,14,10,6]},"qr-pass-hero":{"c":[0,0,0,0,9,16,19,19,19,22,14,20,9,21,18,13],"u":[0,0,0,0,8,15,19,16,17,19,12,18,9,20,15,12]},"bridge-kiosk":{"c":[0,0,0,0,7,16,3,10,3,6,0,5,1,6,1,3],"u":[0,0,0,0,6,10,3,4,3,6,0,4,1,5,1,2]},"web_hero":{"c":[0,0,0,0,0,1,0,4,2,1,3,1,0,10,1,8],"u":[0,0,0,0,0,1,0,3,2,1,3,1,0,4,1,3]},"pricing-new-hero":{"c":[0,0,0,0,8,6,6,15,11,1,3,4,3,3,5,3],"u":[0,0,0,0,5,6,6,13,9,1,2,4,3,3,4,3]},"home_hero":{"c":[0,0,0,0,5,13,21,8,14,10,8,7,15,12,6,5],"u":[0,0,0,0,5,12,19,7,13,10,7,7,14,8,5,5]},"pricing-replace-hero":{"c":[0,0,0,0,2,24,22,22,25,15,13,14,10,7,9,8],"u":[0,0,0,0,2,20,21,18,25,14,13,11,9,6,8,7]},"kiosk-services":{"c":[0,0,0,0,1,2,6,3,2,2,1,0,0,0,1,2],"u":[0,0,0,0,1,2,5,2,2,2,1,0,0,0,1,1]},"pingpong-reviews":{"c":[0,0,0,0,0,8,15,6,3,7,4,2,1,2,7,3],"u":[0,0,0,0,0,7,10,6,3,7,4,2,1,2,7,2]},"bridge-barrier-free":{"c":[0,0,0,0,0,2,7,2,1,0,1,0,3,0,2,2],"u":[0,0,0,0,0,2,2,2,1,0,1,0,3,0,1,2]},"used-hero-buyback":{"c":[0,0,0,0,5,4,15,11,9,2,2,1,2,4,1,2],"u":[0,0,0,0,4,4,15,10,9,2,2,1,2,4,1,2]},"used-hero-toggle-buy":{"c":[0,0,0,0,0,0,0,0,9,4,10,8,3,13,3,4],"u":[0,0,0,0,0,0,0,0,7,4,7,6,3,9,3,3]},"used-hero-toggle-sell":{"c":[0,0,0,0,0,0,0,0,7,0,2,3,1,5,1,2],"u":[0,0,0,0,0,0,0,0,5,0,2,3,1,5,1,2]},"mobile_hero":{"c":[0,0,0,0,0,1,1,2,0,0,0,0,2,5,1,1],"u":[0,0,0,0,0,1,1,2,0,0,0,0,2,3,1,1]},"barrier-free-hero":{"c":[0,0,0,0,6,5,6,6,6,9,9,8,8,10,9,6],"u":[0,0,0,0,6,5,6,6,5,9,9,7,6,8,8,6]},"fitness-top":{"c":[0,0,0,0,5,4,6,6,9,5,5,3,9,1,2,1],"u":[0,0,0,0,5,4,5,6,8,5,5,3,9,1,2,1]},"used-buyback":{"c":[0,0,0,0,8,5,11,4,6,0,2,0,1,1,1,2],"u":[0,0,0,0,4,3,10,4,5,0,1,0,1,1,1,2]},"gnb-mobile":{"c":[0,0,0,0,3,20,12,14,12,19,7,11,5,8,14,10],"u":[0,0,0,0,3,20,11,14,12,17,7,11,5,7,14,10]},"used-hero-resale":{"c":[0,0,0,0,0,8,12,11,3,1,2,1,1,5,1,1],"u":[0,0,0,0,0,7,10,10,3,1,2,1,1,4,1,1]},"pricing-new-qrpass":{"c":[0,0,0,0,1,0,0,0,2,6,1,5,5,0,0,3],"u":[0,0,0,0,1,0,0,0,2,4,1,5,4,0,0,2]},"pricing-replace-buyback":{"c":[0,0,0,0,0,3,3,1,3,2,7,0,1,0,2,0],"u":[0,0,0,0,0,3,3,1,2,2,5,0,1,0,2,0]},"bridge-study-cafe":{"c":[0,0,0,0,6,7,5,6,3,6,10,4,3,2,5,4],"u":[0,0,0,0,6,7,5,5,3,5,7,3,3,2,4,4]},"web_services":{"c":[0,0,0,0,1,5,3,2,3,0,2,0,2,7,0,0],"u":[0,0,0,0,1,4,3,1,2,0,2,0,2,6,0,0]},"space-top":{"c":[0,0,0,0,4,5,16,3,4,9,6,10,9,12,6,2],"u":[0,0,0,0,4,4,15,3,4,9,5,9,8,10,5,2]},"kiosk-hero":{"c":[0,0,0,0,1,6,8,4,4,9,2,4,8,11,1,3],"u":[0,0,0,0,1,5,8,4,3,9,2,4,6,7,1,2]},"home_bottom":{"c":[0,0,0,0,0,0,4,1,3,0,2,1,1,0,2,0],"u":[0,0,0,0,0,0,3,1,3,0,2,1,1,0,2,0]},"pricing-replace-qrpass":{"c":[0,0,0,0,0,0,5,3,3,3,4,2,2,0,1,5],"u":[0,0,0,0,0,0,4,3,3,3,3,2,2,0,1,5]},"pricing-replace-plan":{"c":[0,0,0,0,1,1,4,9,12,2,2,2,6,1,2,3],"u":[0,0,0,0,1,1,4,7,10,2,2,2,4,1,2,2]},"used-resale":{"c":[0,0,0,0,0,2,5,6,1,0,0,0,0,0,2,0],"u":[0,0,0,0,0,1,3,6,1,0,0,0,0,0,2,0]},"bridge-pingpong":{"c":[0,0,0,0,0,2,3,6,3,1,0,1,0,0,1,0],"u":[0,0,0,0,0,2,3,6,1,1,0,1,0,0,1,0]},"used-buyback-replace":{"c":[0,0,0,0,0,0,0,0,5,1,0,0,1,0,0,2],"u":[0,0,0,0,0,0,0,0,5,1,0,0,1,0,0,1]},"study-cafe-barrier-free":{"c":[0,0,0,0,1,6,5,2,3,11,3,3,4,3,6,1],"u":[0,0,0,0,1,6,5,2,2,9,3,3,4,3,3,1]},"mobile_services":{"c":[0,0,0,0,1,1,6,3,0,3,0,1,1,6,1,1],"u":[0,0,0,0,1,1,4,3,0,2,0,1,1,6,1,1]},"pingpong-startup-1-bottom":{"c":[0,0,0,0,0,2,5,1,3,0,1,1,3,1,0,1],"u":[0,0,0,0,0,2,5,1,3,0,1,1,2,1,0,1]},"bridge":{"c":[0,0,0,0,11,0,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,11,0,0,0,0,0,0,0,0,0,0,0]},"gnb":{"c":[0,0,0,0,2,5,5,6,6,13,3,7,6,9,5,6],"u":[0,0,0,0,2,5,5,6,6,13,3,6,6,9,4,6]},"pricing-new-product":{"c":[0,0,0,0,2,2,1,5,3,3,1,1,3,1,1,2],"u":[0,0,0,0,2,2,1,5,2,3,1,1,2,1,1,2]},"pricing-new-closing":{"c":[0,0,0,0,0,2,0,2,1,0,2,0,0,0,0,1],"u":[0,0,0,0,0,1,0,2,1,0,2,0,0,0,0,1]},"qr-pass-recommend":{"c":[0,0,0,0,1,1,2,1,4,3,0,3,2,0,0,1],"u":[0,0,0,0,1,1,1,1,4,3,0,3,2,0,0,1]},"bridge-golf":{"c":[0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0]},"footer":{"c":[0,0,0,0,1,10,15,16,6,16,8,4,5,9,7,11],"u":[0,0,0,0,1,10,15,15,5,16,6,3,5,8,6,10]},"pricing-new-buyback":{"c":[0,0,0,0,1,1,2,0,2,1,0,2,1,0,0,0],"u":[0,0,0,0,1,1,1,0,2,1,0,2,1,0,0,0]},"question_contact":{"c":[0,0,0,0,0,1,5,0,0,0,0,1,0,0,0,0],"u":[0,0,0,0,0,1,4,0,0,0,0,1,0,0,0,0]},"qr-pass-option":{"c":[0,0,0,0,0,0,4,6,1,1,5,3,1,2,4,2],"u":[0,0,0,0,0,0,4,6,1,1,4,3,1,2,4,2]},"used-closing-buyback":{"c":[0,0,0,0,0,0,0,3,0,1,1,0,0,0,0,0],"u":[0,0,0,0,0,0,0,3,0,1,1,0,0,0,0,0]},"pingpong-calculator":{"c":[0,0,0,0,2,3,1,5,0,2,4,1,2,1,1,0],"u":[0,0,0,0,2,3,1,4,0,2,4,1,2,1,1,0]},"pingpong-startup-1-top":{"c":[0,0,0,0,1,0,2,3,0,0,0,1,1,0,1,0],"u":[0,0,0,0,1,0,2,3,0,0,0,1,1,0,1,0]},"pricing-new-quote":{"c":[0,0,0,0,1,0,0,2,0,0,0,0,0,1,0,0],"u":[0,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0]},"pingpong-recommend-1":{"c":[0,0,0,0,0,2,1,2,1,2,0,0,0,2,1,0],"u":[0,0,0,0,0,2,1,2,1,2,0,0,0,2,1,0]},"store_hero":{"c":[0,0,0,0,1,1,3,2,2,6,1,0,0,3,1,2],"u":[0,0,0,0,1,1,3,2,1,6,1,0,0,2,1,2]},"qr-pass-manage":{"c":[0,0,0,0,0,1,1,0,2,0,0,0,0,0,0,1],"u":[0,0,0,0,0,1,1,0,2,0,0,0,0,0,0,1]},"study-cafe-bottom":{"c":[0,0,0,0,1,0,1,0,2,3,4,0,0,1,0,0],"u":[0,0,0,0,1,0,1,0,1,3,4,0,0,1,0,0]},"used-closing-stock":{"c":[0,0,0,0,0,0,0,0,0,4,2,0,2,1,1,0],"u":[0,0,0,0,0,0,0,0,0,4,2,0,1,1,1,0]},"bridge-qr-pass":{"c":[0,0,0,0,0,1,2,2,0,4,0,2,3,0,1,0],"u":[0,0,0,0,0,1,2,2,0,3,0,2,3,0,1,0]},"barrier-free-solution-tab-split":{"c":[0,0,0,0,0,0,0,0,0,2,0,0,0,3,1,0],"u":[0,0,0,0,0,0,0,0,0,1,0,0,0,2,1,0]},"barrier-free-solution-standard":{"c":[0,0,0,0,0,0,0,0,0,1,2,0,1,1,0,0],"u":[0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,0]},"golf-qr":{"c":[0,0,0,0,0,0,0,1,1,0,0,2,0,0,0,0],"u":[0,0,0,0,0,0,0,1,1,0,0,2,0,0,0,0]},"used-newdevice-replace":{"c":[0,0,0,0,0,0,0,0,0,0,1,2,0,1,0,0],"u":[0,0,0,0,0,0,0,0,0,0,1,1,0,1,0,0]},"golf-bottom":{"c":[0,0,0,0,0,0,0,0,1,0,0,1,2,0,0,1],"u":[0,0,0,0,0,0,0,0,1,0,0,1,1,0,0,1]},"question_hero":{"c":[0,0,0,0,0,1,0,1,0,0,0,0,0,2,1,0],"u":[0,0,0,0,0,1,0,1,0,0,0,0,0,1,1,0]},"pingpong-recommend-3":{"c":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,2],"u":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1]},"qr-pass-banner":{"c":[0,0,0,0,2,0,3,0,1,2,0,1,0,0,0,1],"u":[0,0,0,0,2,0,3,0,1,2,0,1,0,0,0,1]},"bridge-fitness":{"c":[0,0,0,0,1,0,0,0,0,0,1,0,2,0,0,0],"u":[0,0,0,0,1,0,0,0,0,0,1,0,2,0,0,0]},"space-bottom":{"c":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]},"space-qr":{"c":[0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0]},"pingpong-startup-2-bottom":{"c":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]},"pingpong-kiosk":{"c":[0,0,0,0,1,1,1,1,0,2,1,0,1,0,0,1],"u":[0,0,0,0,1,1,1,1,0,2,1,0,1,0,0,1]},"pingpong-qr":{"c":[0,0,0,0,1,1,1,0,1,0,0,0,0,0,1,1],"u":[0,0,0,0,1,1,1,0,1,0,0,0,0,0,1,1]},"web_bottom":{"c":[0,0,0,0,0,1,1,1,0,0,0,0,0,1,0,0],"u":[0,0,0,0,0,1,1,1,0,0,0,0,0,1,0,0]},"golf-kiosk":{"c":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0]},"update_hero":{"c":[0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0],"u":[0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0]},"feature_hero":{"c":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0]},"fitness-barrier-free":{"c":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]},"pingpong-select-banner":{"c":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]},"feature_count":{"c":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]},"shop_bottom":{"c":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]},"golf-zero01":{"c":[0,0,0,0,0,2,1,1,1,2,0,1,1,0,0,1],"u":[0,0,0,0,0,2,1,1,1,2,0,1,1,0,0,1]},"pricing-replace-quote":{"c":[0,0,0,0,0,1,0,0,0,1,0,1,0,1,2,0],"u":[0,0,0,0,0,1,0,0,0,1,0,1,0,1,2,0]},"pingpong-recommend-2":{"c":[0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0],"u":[0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0]},"golf-solution":{"c":[0,0,0,0,0,1,0,1,0,0,0,2,1,2,0,0],"u":[0,0,0,0,0,1,0,1,0,0,0,2,1,2,0,0]},"bridge-space":{"c":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0]},"pingpong-startup-3-bottom":{"c":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0]},"barrier-free-promotion-kiosk":{"c":[0,0,0,0,0,0,1,0,1,3,2,0,2,0,0,0],"u":[0,0,0,0,0,0,1,0,1,3,2,0,2,0,0,0]},"barrier-free-qr":{"c":[0,0,0,0,0,0,2,0,0,3,1,0,0,0,0,0],"u":[0,0,0,0,0,0,2,0,0,3,1,0,0,0,0,0]},"promo250513-bottom":{"c":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0]},"pingpong-startup-5-top":{"c":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0]},"sharead-bottom":{"c":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0]},"sharead-hero":{"c":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0]},"barrier-free-lineup-basic":{"c":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},"store_bottom":{"c":[0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,1],"u":[0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,1]},"kiosk-bottom":{"c":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},"pingpong-startup-4-bottom":{"c":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},"used-hero-replace":{"c":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0],"u":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0]},"pricing-replace-closing":{"c":[0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0],"u":[0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0]},"used-newdevice-new":{"c":[0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0],"u":[0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0]},"barrier-free-lineup-adjustable":{"c":[0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,1],"u":[0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,1]},"used-faq-replace":{"c":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0],"u":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0]},"pingpong-bottom":{"c":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],"u":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0]},"barrier-free-solution-split":{"c":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0],"u":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0]},"update_post_hero":{"c":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],"u":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0]},"mobile_bottom":{"c":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"u":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0]},"barrier-free-promotion-changeup":{"c":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"u":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0]},"barrier-free-bottom":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0]},"fitness-qr":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0]},"interview_ep01_bottom":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]},"experience-modal":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]}},"lbl":{"pingpong-top\u0001제품소개서":[0,0,0,0,104,214,137,191,164,202,125,133,119,94,121,85],"study-cafe-top\u0001제품소개서":[0,0,0,0,64,107,71,70,66,69,48,64,63,61,96,39],"promo-popup\u0001키오스크 교체 프로모션":[0,0,0,0,0,122,157,180,150,116,109,113,107,76,83,51],"floating\u0001전화상담":[0,0,0,0,0,0,3,1,11,4,0,0,4,2,0,2],"golf-top\u0001제품소개서":[0,0,0,0,13,22,15,20,25,30,15,22,20,29,24,9],"promo-popup\u0001체험 매장 팝업":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,24,35],"pingpong-top\u0001빠른 상담":[0,0,0,0,14,34,19,23,21,8,9,10,14,11,13,10],"floating-mobile\u0001전화상담":[0,0,0,0,2,4,5,7,4,14,4,5,3,8,5,2],"study-cafe-top\u0001빠른 상담":[0,0,0,0,3,12,12,12,7,6,6,11,11,21,15,10],"qr-pass-hero\u0001제품 소개서":[0,0,0,0,9,14,16,17,16,18,9,14,9,18,16,13],"bridge-kiosk\u0001신규 도입":[0,0,0,0,1,7,0,7,1,1,0,2,0,2,0,2],"web_hero\u0001제품소개서":[0,0,0,0,0,1,0,4,2,1,3,1,0,8,1,5],"pricing-new-hero\u0001빠른상담":[0,0,0,0,7,3,2,1,2,1,0,1,2,1,1,1],"home_hero\u0001제품소개서":[0,0,0,0,4,11,13,5,11,6,5,6,12,8,4,4],"pricing-replace-hero\u0001빠른상담":[0,0,0,0,1,8,10,9,8,8,6,7,3,6,3,5],"kiosk-services\u0001자세히 알아보기":[0,0,0,0,1,2,6,3,2,2,1,0,0,0,1,2],"pingpong-reviews\u0001더 많은 매장 살펴보기":[0,0,0,0,0,8,15,6,3,7,4,2,1,2,7,3],"bridge-barrier-free\u0001매입 · 중고 더 알아보기":[0,0,0,0,0,0,5,1,0,0,1,0,0,0,0,1],"used-hero-buyback\u0001저희가 살게요":[0,0,0,0,5,4,15,11,9,2,2,1,2,4,1,2],"used-hero-toggle-buy\u0001매입":[0,0,0,0,0,0,0,0,9,4,10,8,3,13,3,4],"used-hero-toggle-sell\u0001판매":[0,0,0,0,0,0,0,0,7,0,2,3,1,5,1,2],"mobile_hero\u0001제품소개서":[0,0,0,0,0,1,1,2,0,0,0,0,2,5,1,1],"barrier-free-hero\u0001제품소개서":[0,0,0,0,6,5,5,6,5,8,7,7,7,10,9,6],"fitness-top\u0001제품소개서":[0,0,0,0,4,2,6,6,9,5,4,3,7,1,2,1],"used-buyback\u0001매입 상담받기":[0,0,0,0,8,5,11,4,1,0,0,0,0,0,0,0],"bridge-kiosk\u0001교체 전용":[0,0,0,0,3,4,1,2,0,0,0,2,0,0,1,0],"pricing-replace-hero\u0001제품소개서":[0,0,0,0,1,15,12,13,17,7,7,7,7,1,6,3],"gnb-mobile\u0001빠른 상담 ⚡️":[0,0,0,0,3,20,12,14,12,19,7,11,5,8,14,10],"floating-mobile\u0001카톡상담":[0,0,0,0,4,5,13,4,4,5,5,3,4,5,5,4],"used-hero-resale\u0001130만원~200만원":[0,0,0,0,0,8,12,11,1,0,0,0,0,0,0,0],"pricing-new-qrpass\u0001QR PASS 보러가기":[0,0,0,0,1,0,0,0,2,6,1,5,5,0,0,3],"pricing-replace-buyback\u0001매입 · 중고 더 알아보기":[0,0,0,0,0,3,3,1,3,2,7,0,1,0,2,0],"bridge-study-cafe\u0001매입 · 중고 더 알아보기":[0,0,0,0,1,2,2,4,0,0,6,4,2,1,1,2],"web_services\u0001자세히 알아보기":[0,0,0,0,1,5,3,2,3,0,2,0,2,7,0,0],"space-top\u0001제품소개서":[0,0,0,0,4,3,14,3,3,7,5,8,8,10,5,2],"golf-top\u0001빠른 상담":[0,0,0,0,1,5,0,2,2,2,2,2,3,4,1,0],"bridge-kiosk\u0001매입 · 중고 더 알아보기":[0,0,0,0,1,5,2,1,1,5,0,1,1,2,0,1],"kiosk-hero\u0001제품소개서":[0,0,0,0,1,5,7,2,3,9,2,4,6,9,1,3],"floating\u0001카톡상담":[0,0,0,0,0,2,8,2,1,2,0,1,1,2,2,1],"home_bottom\u0001서비스 문의":[0,0,0,0,0,0,4,1,3,0,2,1,1,0,2,0],"pricing-replace-qrpass\u0001QR PASS 보러가기":[0,0,0,0,0,0,5,3,3,3,4,2,2,0,1,5],"pricing-replace-plan\u0001신규 창업 자세히 보기":[0,0,0,0,1,1,4,9,12,2,2,2,6,1,2,3],"pricing-new-hero\u0001제품소개서":[0,0,0,0,1,3,4,14,9,0,3,3,1,2,4,2],"used-resale\u0001중고 구매 상담받기":[0,0,0,0,0,2,5,6,0,0,0,0,0,0,0,0],"bridge-pingpong\u0001신규 도입":[0,0,0,0,0,0,2,1,3,0,0,0,0,0,0,0],"used-buyback-replace\u0001교체 혜택 보기":[0,0,0,0,0,0,0,0,5,1,0,0,1,0,0,2],"study-cafe-barrier-free\u0001배리어프리 바로가기":[0,0,0,0,1,6,5,2,3,11,3,3,4,3,6,1],"mobile_services\u0001자세히 알아보기":[0,0,0,0,1,1,6,3,0,3,0,1,1,6,1,1],"qr-pass-hero\u0001빠른 상담":[0,0,0,0,0,2,3,2,3,4,3,6,0,3,2,0],"pingpong-startup-1-bottom\u0001키오스크 패키지 상담받기":[0,0,0,0,0,2,5,1,3,0,1,1,3,1,0,1],"home_hero\u0001빠른 상담":[0,0,0,0,1,2,7,3,3,4,3,1,3,4,2,1],"web_hero\u0001빠른 상담":[0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,3],"bridge\u0001pricing-replace":[0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0],"bridge\u0001quick-consult":[0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],"bridge-study-cafe\u0001신규 도입":[0,0,0,0,3,2,2,2,2,2,2,0,0,0,2,0],"gnb\u0001빠른 상담 ⚡️":[0,0,0,0,2,4,5,6,6,13,3,7,6,9,5,6],"space-top\u0001빠른 상담":[0,0,0,0,0,2,2,0,1,2,1,2,1,2,1,0],"pricing-new-product\u0001교체 전용 보기":[0,0,0,0,2,2,1,5,3,3,1,1,3,1,1,2],"bridge-barrier-free\u0001교체 전용":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"bridge-study-cafe\u0001교체 전용":[0,0,0,0,1,3,1,0,1,4,2,0,1,1,2,2],"pricing-new-closing\u0001빠른 상담":[0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0],"qr-pass-recommend\u0001지금 바로 상담받기":[0,0,0,0,1,1,2,1,4,3,0,3,2,0,0,1],"bridge-golf\u0001신규 도입":[0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0],"floating\u0001빠른상담":[0,0,0,0,0,1,4,0,1,0,0,0,2,1,1,1],"footer\u0001카카오톡 문의":[0,0,0,0,0,5,6,5,3,6,0,1,3,3,4,4],"pricing-new-buyback\u0001매입 · 중고 더 알아보기":[0,0,0,0,1,1,2,0,2,1,0,2,1,0,0,0],"question_contact\u0001이메일 문의":[0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0],"bridge-barrier-free\u0001신규 도입":[0,0,0,0,0,0,2,1,0,0,0,0,3,0,2,1],"qr-pass-option\u0001견적서 받기":[0,0,0,0,0,0,4,6,1,1,5,3,1,2,4,2],"footer\u00011899-1784":[0,0,0,0,0,1,1,6,0,0,0,2,1,1,1,3],"used-closing-buyback\u0001빠른 상담":[0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0],"pingpong-calculator\u0001견적서 받기":[0,0,0,0,2,3,1,5,0,2,4,1,2,1,1,0],"pingpong-startup-1-top\u0001키오스크 패키지 상담받기":[0,0,0,0,1,0,2,3,0,0,0,1,1,0,1,0],"pricing-new-quote\u0001빠른상담":[0,0,0,0,1,0,0,2,0,0,0,0,0,1,0,0],"pingpong-recommend-1\u0001맞춤 상담":[0,0,0,0,0,2,1,2,1,2,0,0,0,2,1,0],"used-buyback\u0001제로아이즈 매입 상담받기":[0,0,0,0,0,0,0,0,5,0,2,0,1,1,1,2],"store_hero\u0001제품소개서":[0,0,0,0,1,1,2,1,2,6,1,0,0,3,1,1],"used-hero-resale\u0001인증 중고 130만원부터":[0,0,0,0,0,0,0,0,2,1,2,1,1,5,1,1],"qr-pass-manage\u0001지금 바로 상담받기":[0,0,0,0,0,1,1,0,2,0,0,0,0,0,0,1],"study-cafe-bottom\u0001제품소개서":[0,0,0,0,1,0,1,0,2,3,3,0,0,1,0,0],"footer\u0001제품소개서":[0,0,0,0,1,2,4,3,3,4,4,1,1,4,0,0],"used-closing-stock\u0001제품소개서":[0,0,0,0,0,0,0,0,0,4,2,0,2,1,1,0],"bridge-qr-pass\u0001교체 전용":[0,0,0,0,0,0,0,1,0,3,0,0,1,0,1,0],"footer\u0001상담문의":[0,0,0,0,0,2,4,2,0,6,2,0,0,1,2,4],"barrier-free-solution-tab-split\u0001견적 상담받기":[0,0,0,0,0,0,0,0,0,2,0,0,0,3,1,0],"barrier-free-solution-standard\u0001견적 상담받기":[0,0,0,0,0,0,0,0,0,1,2,0,1,1,0,0],"qr-pass-hero\u0001Product Brochure":[0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0],"footer\u0001Contact Us":[0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0],"golf-qr\u0001QR PASS 보러가기":[0,0,0,0,0,0,0,1,1,0,0,2,0,0,0,0],"used-newdevice-replace\u0001자세히 보기":[0,0,0,0,0,0,0,0,0,0,1,2,0,1,0,0],"golf-bottom\u0001제품소개서":[0,0,0,0,0,0,0,0,1,0,0,1,2,0,0,1],"kiosk-hero\u0001빠른 상담":[0,0,0,0,0,1,1,2,1,0,0,0,2,2,0,0],"question_hero\u0001제품소개서":[0,0,0,0,0,1,0,0,0,0,0,0,0,2,0,0],"pingpong-recommend-3\u0001맞춤 상담":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,2],"bridge\u0001pricing-new":[0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0],"bridge\u0001pricing-used":[0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],"qr-pass-banner\u0001우리 매장에 맞는 키오스크 찾기":[0,0,0,0,2,0,3,0,1,2,0,1,0,0,0,1],"bridge-study-cafe\u0001지금 바로 상담받기":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"bridge-fitness\u0001지금 바로 상담받기":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"fitness-top\u0001빠른 상담":[0,0,0,0,1,1,0,0,0,0,1,0,2,0,0,0],"pingpong-top\u0001Product Brochure":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"space-bottom\u0001제품소개서":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"space-qr\u0001QR PASS 보러가기":[0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0],"pingpong-startup-2-bottom\u0001키오스크 패키지 상담받기":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"bridge-kiosk\u0001지금 바로 상담받기":[0,0,0,0,2,0,0,0,1,0,0,0,0,2,0,0],"pingpong-kiosk\u0001우리 매장에 맞는 키오스크 찾기":[0,0,0,0,1,1,1,1,0,2,1,0,1,0,0,1],"pingpong-qr\u0001QR PASS 보러가기":[0,0,0,0,1,1,1,0,1,0,0,0,0,0,1,1],"web_bottom\u0001서비스 문의":[0,0,0,0,0,1,1,1,0,0,0,0,0,1,0,0],"golf-kiosk\u0001우리 매장에 맞는 키오스크 찾기":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"question_contact\u0001자세히 보기":[0,0,0,0,0,1,2,0,0,0,0,1,0,0,0,0],"update_hero\u0001제품소개서":[0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0],"study-cafe-top\u0001产品介绍":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"study-cafe-top\u0001快速咨询":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"feature_hero\u0001제품소개서":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"pingpong-top\u0001製品紹介書":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"fitness-barrier-free\u0001배리어프리 바로가기":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"bridge-pingpong\u0001교체 전용":[0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0],"pingpong-select-banner\u0001빠른 상담":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"feature_count\u0001설치 매장 보러가기":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"shop_bottom\u0001서비스 문의":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"pricing-replace-hero\u0001Product Introduction":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"fitness-top\u0001Product Introduction":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"gnb\u0001Quick Consultation ⚡️":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"golf-zero01\u0001견적서 받기":[0,0,0,0,0,2,1,1,1,2,0,1,1,0,0,1],"bridge-pingpong\u0001매입 · 중고 더 알아보기":[0,0,0,0,0,1,1,2,0,0,0,1,0,0,1,0],"pricing-replace-quote\u0001빠른상담":[0,0,0,0,0,1,0,0,0,1,0,1,0,1,2,0],"pingpong-recommend-2\u0001맞춤 상담":[0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0],"bridge-qr-pass\u0001신규 도입":[0,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0],"golf-solution\u0001지금 바로 상담받기":[0,0,0,0,0,1,0,1,0,0,0,2,1,2,0,0],"store_hero\u0001빠른 상담 ⚡️":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,1],"bridge-space\u0001신규 도입":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"pingpong-startup-3-bottom\u0001키오스크 패키지 상담받기":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"barrier-free-promotion-kiosk\u0001배리어프리 키오스크 견적받기":[0,0,0,0,0,0,1,0,1,3,2,0,2,0,0,0],"barrier-free-qr\u0001QR PASS 보러가기":[0,0,0,0,0,0,2,0,0,3,1,0,0,0,0,0],"promo250513-bottom\u0001교체 특가로 상담받기":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"pingpong-startup-5-top\u0001인테리어 패키지 상담받기":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"bridge-qr-pass\u0001지금 바로 상담받기":[0,0,0,0,0,0,2,0,0,0,0,1,0,0,0,0],"question_contact\u0001상담 신청하기":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"sharead-bottom\u0001제품소개서":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"sharead-hero\u0001제품소개서":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"barrier-free-hero\u0001빠른 상담":[0,0,0,0,0,0,1,0,1,1,2,1,1,0,0,0],"home_hero\u0001Product Brochure":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"bridge-pingpong\u0001지금 바로 상담받기":[0,0,0,0,0,0,0,2,0,1,0,0,0,0,0,0],"barrier-free-lineup-basic\u0001기본형 견적받기":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"store_bottom\u0001빠른 상담 ⚡️":[0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,1],"kiosk-bottom\u0001서비스 문의":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"question_hero\u0001빠른 상담":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0],"bridge-qr-pass\u0001매입 · 중고 더 알아보기":[0,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0],"pricing-new-closing\u0001제품소개서":[0,0,0,0,0,0,0,2,0,0,2,0,0,0,0,1],"pingpong-startup-4-bottom\u0001프차 패키지 상담받기":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"used-hero-replace\u0001교체 혜택 보기":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0],"used-resale\u0001빠른상담":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,2,0],"bridge-barrier-free\u0001지금 바로 상담받기":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],"pricing-replace-closing\u0001제품소개서":[0,0,0,0,0,0,0,0,2,1,1,0,0,0,0,0],"used-newdevice-new\u0001자세히 보기":[0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0],"pricing-replace-closing\u0001빠른 상담":[0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0],"barrier-free-lineup-adjustable\u0001조절형 견적받기":[0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,1],"used-faq-replace\u0001교체 혜택 보기":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0],"used-closing-buyback\u0001빠른상담":[0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0],"study-cafe-bottom\u0001빠른 상담":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],"bridge-fitness\u0001신규 도입":[0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0],"pingpong-bottom\u0001빠른 상담":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],"barrier-free-solution-split\u0001견적 상담받기":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0],"update_post_hero\u0001제품소개서":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],"mobile_bottom\u0001서비스 문의":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"floating-mobile\u0001Consultation KakaoTalk":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"floating-mobile\u0001consultation téléphonique":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"barrier-free-promotion-changeup\u0001체인지업 상담받기":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"study-cafe-top\u0001Product Brochure":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0],"study-cafe-top\u0001Quick Consultation":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0],"bridge-fitness\u0001매입 · 중고 더 알아보기":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0],"barrier-free-bottom\u0001견적 문의":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],"fitness-qr\u0001QR PASS 보러가기":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],"interview_ep01_bottom\u0001교체 상담 신청 ⚡":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"experience-modal\u0001빠른 상담":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"pingpong-top\u0001Quick Consultation":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]},"step":{"studycafe\u0001pay\u0001-":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,13,11],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,10]},"pingpong\u0001enter\u0001-":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,21],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,21]},"pingpong\u0001pay\u0001-":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,21],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,21]},"studycafe\u0001enter\u0001-":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,10],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,8]},"pingpong\u0001screen_auto_up\u0001-":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,20],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,20]},"studycafe\u0001room_door\u0001-":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0]},"studycafe\u0001seat_open\u0001-":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,7]},"studycafe\u0001leave_app\u0001-":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,2],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2]},"studycafe\u0001leave_qr\u0001-":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1]}},"form":{"MGRNaisx":{"c":[0,0,0,0,22,45,34,40,47,43,33,36,25,18,26,18],"u":[0,0,0,0,21,40,34,36,45,42,31,36,22,16,26,12]},"iaQ3LOz1":{"c":[0,0,0,0,11,14,25,21,14,12,4,12,12,16,9,17],"u":[0,0,0,0,9,13,25,21,13,12,4,12,9,16,9,12]},"uVtPelPh":{"c":[0,0,0,0,2,2,1,3,0,0,1,0,8,15,9,6],"u":[0,0,0,0,1,2,1,2,0,0,1,0,6,15,9,5]}},"utm":{"cta_click\u0001(direct)/(none)":[8,12,0,10,54,25,62,35,27,20,33,22,650,357,24,8],"cta_click\u0001homepage/popup":[475,46,27,0,0,0,0,0,0,0,0,0,0,0,0,0],"cta_click\u0001google/cpc":[63,121,85,88,273,602,431,466,426,430,318,376,384,338,423,249],"cta_click\u0001naver/search":[46,52,19,24,43,82,134,225,154,204,95,113,104,83,145,74],"cta_click\u0001zero-eyes.com/referral":[67,29,7,11,68,0,0,0,0,0,0,2,0,0,0,0],"cta_click\u0001ohrae-git.github.io/referral":[4,0,0,0,1,0,0,0,0,0,0,0,0,0,33,2],"cta_click\u0001google/organic":[0,0,1,5,25,18,23,18,65,27,23,8,41,52,3,20],"cta_click\u0001github.com/referral":[0,0,0,0,44,2,6,2,10,0,0,0,18,6,29,22],"cta_click\u0001chatgpt.com/ai-assistant":[17,5,6,0,4,3,7,21,0,14,15,2,13,21,8,2],"cta_click\u0001naver/organic":[0,2,7,9,12,13,60,28,30,21,10,36,5,13,5,4],"cta_click\u0001saramin.co.kr/referral":[0,0,3,0,0,1,17,0,0,1,4,2,0,0,0,0],"cta_click\u0001naver/naverviral":[0,0,9,0,0,0,21,5,2,1,4,9,2,1,0,0],"cta_click\u0001naver/bsa":[1,4,1,5,8,13,21,27,31,39,23,16,18,4,16,33],"cta_submit\u0001github.com/referral":[0,0,0,0,8,0,0,0,0,0,0,0,2,0,0,15],"cta_click\u0001localhost:4610/referral":[0,0,0,0,0,0,0,0,0,0,0,0,14,0,0,0],"cta_click\u0001m.search.naver.com/referral":[1,1,1,2,11,29,36,52,30,20,11,10,10,7,4,16],"cta_click\u0001kakao/channel_message":[0,0,0,0,0,0,12,0,0,0,0,0,0,0,0,0],"cta_click\u0001(data not available)/(data not available)":[5,1,0,3,6,24,28,15,7,24,19,23,12,21,20,6],"cta_click\u0001naver/officialblog":[2,8,0,3,6,10,17,21,3,12,2,5,6,16,4,8],"cta_click\u0001(not set)/(not set)":[0,0,0,0,1,0,1,3,2,10,0,4,0,0,0,0],"cta_submit\u0001google/demand-gen":[0,0,0,0,8,0,0,0,0,0,0,0,0,1,0,0],"cta_submit\u0001localhost:4610/referral":[0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0],"cta_click\u0001search.google.com/referral":[0,7,0,0,4,0,0,0,0,0,0,0,0,0,0,0],"cta_click\u0001infopopper.com/referral":[0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0],"cta_click\u0001chatgpt.com/referral":[6,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0],"cta_click\u0001mms/mms_b":[0,6,0,0,3,6,1,0,0,0,0,0,0,0,0,0],"cta_click\u0001pricing-new-hero/(not set)":[0,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0],"cta_click\u0001gemini/ai-assistant":[0,0,0,0,0,0,6,0,0,0,0,0,0,0,0,0],"cta_click\u0001naver/cafe":[0,1,5,0,4,1,4,4,21,12,10,2,0,4,0,0],"cta_click\u0001google/demand-gen":[0,0,5,1,0,0,0,0,0,0,0,0,0,3,0,0],"cta_click\u0001tagassistant.google.com/referral":[0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0],"cta_submit\u0001naver/search":[0,0,0,15,12,13,16,9,11,12,9,11,7,6,12,7],"cta_submit\u0001tagassistant.google.com/referral":[0,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0],"cta_submit\u0001chatgpt.com/ai-assistant":[0,0,0,1,5,1,1,5,0,1,1,1,1,4,1,0],"cta_click\u0001zeroeyes.mooin.kr/referral":[0,0,1,0,1,0,4,0,11,5,3,1,11,2,0,1],"space_enter\u0001google/cpc":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,28,38],"cta_submit\u0001google/cpc":[0,0,0,20,33,34,24,26,29,27,19,21,21,30,25,14],"cta_click\u0001link.mooin.kr/referral":[0,0,0,0,0,0,2,0,4,0,0,1,0,0,0,0],"cta_click\u0001callcloud.kr/referral":[0,0,0,0,0,0,0,0,4,0,0,1,0,0,0,0],"cta_click\u0001homepage/eventpage":[0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0],"cta_click\u0001mentors.mooin.kr/referral":[0,0,0,0,0,0,0,0,1,3,2,0,0,0,4,1],"cta_click\u0001homepage/event05":[3,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"cta_click\u0001mms/mms_form_b":[0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0],"cta_submit\u0001naver/officialblog":[0,0,0,2,0,4,2,7,1,3,0,0,0,1,1,2],"cta_click\u0001synergy.mooin.kr/referral":[0,0,0,0,0,0,0,0,3,0,0,1,0,0,0,0],"cta_submit\u0001naver/organic":[0,0,0,2,5,2,4,5,6,0,3,3,1,0,1,0],"cta_click\u0001google/max_display":[0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,1],"cta_click\u0001zeroeyse.channel.io/referral":[0,0,0,0,0,0,0,2,1,3,0,0,0,2,2,0],"cta_click\u0001naver/blog":[0,1,0,0,0,0,0,3,0,0,0,0,0,0,0,3],"space_enter\u0001(direct)/(none)":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5],"space_enter\u0001naver/search":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,8],"cta_click\u0001qr/brochure":[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"cta_submit\u0001naver/bsa":[0,0,0,4,2,3,3,4,3,4,0,3,1,0,1,1],"cta_submit\u0001naver/cafe":[0,0,0,0,2,0,0,0,2,1,1,1,0,2,0,0],"cta_click\u0001m.blog.naver.com/referral":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"cta_click\u0001gemini/(not set)":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"cta_submit\u0001m.search.naver.com/referral":[0,0,0,2,0,1,4,3,1,1,2,0,2,0,1,2],"cta_click\u0001gemini.google.com/ai-assistant":[0,0,0,0,0,0,0,2,0,0,0,0,0,1,0,0],"cta_submit\u0001google/organic":[0,0,0,1,0,0,0,1,4,2,0,0,0,2,0,0],"cta_click\u0001kmmbox.korea.kr/referral":[0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0],"cta_click\u0001kakao/kakaotalk":[1,0,0,0,0,1,0,1,2,0,0,0,0,0,0,0],"cta_click\u0001bing/organic":[0,0,0,0,0,0,0,0,0,2,0,0,0,2,0,1],"cta_submit\u0001(data not available)/(data not available)":[0,0,0,2,0,0,1,1,0,3,0,2,0,2,1,0],"cta_click\u0001claude.ai/ai-assistant":[0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0],"cta_submit\u0001(direct)/(none)":[0,0,0,0,0,2,1,1,2,1,1,4,0,1,0,0],"cta_click\u0001kioskui.or.kr/referral":[0,0,0,0,0,1,0,0,0,0,0,0,2,0,0,0],"space_enter\u0001github.com/referral":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2],"cta_click\u0001naverblog/referral":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"cta_submit\u0001link.naver.com/referral":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"cta_click\u0001api.mooin.kr/referral":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"cta_click\u0001kakao/profile":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"cta_click\u0001mms/mms_a":[0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0],"cta_submit\u0001mms/mms_a":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"cta_submit\u0001gemini/ai-assistant":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"cta_submit\u0001saramin.co.kr/referral":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"cta_submit\u0001kakao/channel_message":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"cta_submit\u0001naver/naverviral":[0,0,0,0,0,0,1,2,0,0,1,1,1,0,0,0],"cta_click\u0001mooin.kr/referral":[0,0,0,0,0,0,1,0,0,0,0,0,1,0,1,0],"cta_click\u0001groo.mooin.kr/referral":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],"cta_submit\u0001zeroeyes.mooin.kr/referral":[0,0,0,0,0,0,0,0,2,0,1,0,1,0,0,0],"cta_click\u0001google/search":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0],"cta_submit\u0001claude.ai/ai-assistant":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"cta_click\u0001pcmap.place.naver.com/referral":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0],"cta_click\u0001perplexity.ai/ai-assistant":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],"cta_submit\u0001perplexity.ai/ai-assistant":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],"space_enter\u0001chatgpt.com/ai-assistant":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],"space_enter\u0001(data not available)/(data not available)":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],"space_enter\u0001naver/organic":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],"space_enter\u0001naver/bsa":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],"space_enter\u0001ohrae-git.github.io/referral":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],"space_enter\u0001link.mooin.kr/referral":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"space_enter\u0001m.search.naver.com/referral":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"space_enter\u0001google/organic":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]},"pageOf":{"study-cafe-hero":"study-cafe","study-cafe-feature":"study-cafe","study-cafe-barrier-free":"study-cafe","study-cafe-coupon":"study-cafe","study-cafe-bridge":"study-cafe","study-cafe-sales":"study-cafe","study-cafe-interview":"study-cafe","study-cafe-statement":"study-cafe","study-cafe-addon":"study-cafe","study-cafe-shops":"study-cafe","study-cafe-contact":"study-cafe","pingpong-top":"pingpong","study-cafe-top":"study-cafe","promo-popup":"공통","floating":"공통","golf-top":"golf","floating-mobile":"공통","qr-pass-hero":"qr-pass","bridge-kiosk":"기타","web_hero":"기타","pricing-new-hero":"pricing-new","home_hero":"home","pricing-replace-hero":"pricing-replace","kiosk-services":"기타","pingpong-reviews":"pingpong","bridge-barrier-free":"기타","used-hero-buyback":"기타","used-hero-toggle-buy":"기타","used-hero-toggle-sell":"기타","mobile_hero":"기타","barrier-free-hero":"barrier-free","fitness-top":"기타","used-buyback":"기타","gnb-mobile":"공통","used-hero-resale":"기타","pricing-new-qrpass":"pricing-new","pricing-replace-buyback":"pricing-replace","bridge-study-cafe":"기타","web_services":"기타","space-top":"space","kiosk-hero":"기타","home_bottom":"home","pricing-replace-qrpass":"pricing-replace","pricing-replace-plan":"pricing-replace","used-resale":"기타","bridge-pingpong":"기타","used-buyback-replace":"기타","mobile_services":"기타","pingpong-startup-1-bottom":"pingpong","bridge":"기타","gnb":"공통","pricing-new-product":"pricing-new","pricing-new-closing":"pricing-new","qr-pass-recommend":"qr-pass","bridge-golf":"기타","footer":"공통","pricing-new-buyback":"pricing-new","question_contact":"기타","qr-pass-option":"qr-pass","used-closing-buyback":"기타","pingpong-calculator":"pingpong","pingpong-startup-1-top":"pingpong","pricing-new-quote":"pricing-new","pingpong-recommend-1":"pingpong","store_hero":"기타","qr-pass-manage":"qr-pass","study-cafe-bottom":"study-cafe","used-closing-stock":"기타","bridge-qr-pass":"기타","barrier-free-solution-tab-split":"barrier-free","barrier-free-solution-standard":"barrier-free","golf-qr":"golf","used-newdevice-replace":"기타","golf-bottom":"golf","question_hero":"기타","pingpong-recommend-3":"pingpong","qr-pass-banner":"qr-pass","bridge-fitness":"기타","space-bottom":"space","space-qr":"space","pingpong-startup-2-bottom":"pingpong","pingpong-kiosk":"pingpong","pingpong-qr":"pingpong","web_bottom":"기타","golf-kiosk":"golf","update_hero":"기타","feature_hero":"기타","fitness-barrier-free":"기타","pingpong-select-banner":"pingpong","feature_count":"기타","shop_bottom":"기타","golf-zero01":"golf","pricing-replace-quote":"pricing-replace","pingpong-recommend-2":"pingpong","golf-solution":"golf","bridge-space":"기타","pingpong-startup-3-bottom":"pingpong","barrier-free-promotion-kiosk":"barrier-free","barrier-free-qr":"barrier-free","promo250513-bottom":"기타","pingpong-startup-5-top":"pingpong","sharead-bottom":"기타","sharead-hero":"기타","barrier-free-lineup-basic":"barrier-free","store_bottom":"기타","kiosk-bottom":"기타","pingpong-startup-4-bottom":"pingpong","used-hero-replace":"기타","pricing-replace-closing":"pricing-replace","used-newdevice-new":"기타","barrier-free-lineup-adjustable":"barrier-free","used-faq-replace":"기타","pingpong-bottom":"pingpong","barrier-free-solution-split":"barrier-free","update_post_hero":"기타","mobile_bottom":"기타","barrier-free-promotion-changeup":"barrier-free","barrier-free-bottom":"barrier-free","fitness-qr":"기타","interview_ep01_bottom":"기타","experience-modal":"기타"},"last":"2026-12-04"};
+const GSEC = {"weeks":[46251,46258,46265,46272,46279,46286,46293,46300,46307,46314,46321,46328,46335,46342,46349,46356],"pg":{"pingpong":{"pv":[1759,2450,3383,2543,1595,1394,911,1023,945,899,810,755,664,621,711,514],"uu":[1127,1125,1500,1132,940,1183,756,845,752,764,702,629,566,518,614,407],"cta":[19,52,44,38,162,365,311,355,282,316,200,236,214,164,250,158],"sub":[0,0,0,16,23,21,14,19,14,20,8,12,11,18,10,9],"scr":[37,31,50,32,39,21,25,28,27,18,17,28,27,18,13,11],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"study-cafe":{"pv":[1118,1331,1350,1629,1143,810,712,716,688,566,578,660,711,723,762,539],"uu":[765,634,630,736,672,693,569,568,516,450,434,522,560,526,556,373],"cta":[474,55,48,15,94,169,145,151,131,152,121,134,148,136,182,87],"sub":[0,0,0,13,16,12,12,15,10,16,6,11,8,10,17,9],"scr":[57,49,43,34,38,27,30,16,28,32,24,15,25,34,23,19],"sec":[0,0,0,0,0,0,0,0,643,1206,1049,870,1157,1234,1267,845]},"home":{"pv":[669,762,803,831,597,341,420,305,455,784,352,415,365,289,373,245],"uu":[329,276,303,301,282,255,310,243,309,576,273,303,285,227,281,194],"cta":[3,0,2,0,11,37,92,52,49,73,42,40,40,33,41,31],"sub":[0,0,0,2,4,6,4,2,4,1,1,1,4,4,0,1],"scr":[90,50,54,43,93,50,60,31,68,96,43,31,47,40,35,37],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"golf":{"pv":[311,439,411,207,177,88,100,78,179,145,71,114,96,155,116,87],"uu":[191,183,177,95,101,73,84,65,154,131,62,92,83,125,101,65],"cta":[50,42,32,16,37,48,33,48,69,76,31,42,63,50,34,38],"sub":[0,0,0,4,3,5,3,5,7,1,1,3,6,3,2,3],"scr":[24,25,14,11,16,9,12,4,14,12,12,5,8,12,12,6],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"brochure":{"pv":[469,525,574,555,444,296,256,265,268,299,199,226,241,307,295,196],"uu":[387,445,492,450,327,257,228,235,229,253,165,186,194,211,233,150],"cta":[146,132,35,70,82,0,3,0,0,0,0,7,0,0,0,0],"sub":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"scr":[463,519,563,553,439,289,259,263,269,294,196,224,234,297,293,196],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"pricing-new":{"pv":[0,0,0,0,193,126,103,139,155,86,71,81,74,58,65,54],"uu":[0,0,0,0,34,109,95,119,128,73,57,66,46,55,58,39],"cta":[0,0,0,0,30,23,17,31,30,21,15,17,31,10,12,17],"sub":[0,0,0,0,8,1,2,8,2,1,5,2,0,1,3,1],"scr":[0,0,0,0,50,22,12,8,20,6,7,10,10,8,6,12],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"qr-pass":{"pv":[330,399,510,450,393,206,225,265,274,239,176,223,180,180,182,182],"uu":[228,179,232,209,229,183,191,211,218,194,155,187,161,142,157,128],"cta":[1,3,4,3,19,25,47,49,46,51,25,47,23,31,36,27],"sub":[0,0,0,5,8,4,7,6,7,8,5,8,2,3,7,3],"scr":[39,30,30,28,40,19,30,20,31,33,14,30,12,16,10,19],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"pricing-replace":{"pv":[0,0,0,0,148,215,204,219,200,179,151,148,142,110,100,74],"uu":[0,0,0,0,33,183,151,184,151,138,125,124,105,95,86,66],"cta":[0,0,0,0,58,48,49,73,81,46,50,27,26,20,27,25],"sub":[0,0,0,0,3,5,5,0,10,1,3,4,1,2,3,4],"scr":[0,0,0,0,37,13,22,13,19,18,14,15,15,19,7,8],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"barrier-free":{"pv":[152,318,399,331,239,144,135,259,151,163,100,81,93,84,81,70],"uu":[108,139,178,152,126,116,107,225,129,132,87,69,69,72,64,46],"cta":[3,11,4,7,21,20,32,29,15,27,25,24,27,20,19,17],"sub":[0,0,0,2,4,2,3,0,2,1,5,2,4,0,1,1],"scr":[14,13,30,21,23,12,12,11,12,12,11,5,7,9,12,15],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"lineup":{"pv":[83,133,131,161,147,73,84,76,63,71,62,40,69,63,48,56],"uu":[57,56,55,66,75,47,71,58,52,51,47,36,55,47,43,39],"cta":[0,1,7,1,15,30,27,35,14,28,6,14,21,20,5,11],"sub":[0,0,0,2,6,1,3,2,1,2,0,3,2,3,0,0],"scr":[18,22,20,27,15,17,13,11,9,17,11,6,14,7,5,12],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"pricing-used":{"pv":[0,0,0,0,96,69,138,109,93,66,69,45,69,45,39,23],"uu":[0,0,0,0,34,64,84,93,82,62,56,37,63,42,35,22],"cta":[0,0,0,0,33,35,73,51,73,23,30,18,19,33,16,19],"sub":[0,0,0,0,3,3,3,3,1,0,2,0,2,0,1,0],"scr":[0,0,0,0,29,13,32,17,4,3,14,8,9,4,4,1],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"space":{"pv":[70,105,147,108,94,30,56,48,50,34,34,44,35,42,29,24],"uu":[43,41,57,42,41,25,39,42,40,31,29,31,31,29,26,22],"cta":[0,0,0,0,6,5,21,4,7,13,7,15,10,14,6,2],"sub":[0,0,0,2,1,1,2,2,1,3,1,1,3,4,0,1],"scr":[8,1,7,7,4,1,4,4,7,4,2,2,5,0,3,1],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"gym":{"pv":[98,153,165,131,109,33,59,51,52,41,44,40,47,30,32,27],"uu":[60,63,74,49,55,28,46,45,44,36,33,32,38,24,25,20],"cta":[0,0,0,0,6,5,9,7,14,5,8,9,18,2,2,1],"sub":[0,0,0,0,3,0,2,0,0,0,0,1,2,0,0,1],"scr":[10,6,7,4,5,2,3,2,3,3,4,0,1,2,3,1],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"adminweb":{"pv":[35,83,89,83,39,57,29,45,32,29,48,28,35,55,20,23],"uu":[26,29,33,33,20,33,24,29,24,25,25,20,26,31,15,14],"cta":[0,0,0,9,2,8,4,12,19,2,5,1,2,24,4,9],"sub":[0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,7],"scr":[9,12,16,12,6,15,9,15,4,9,5,8,7,14,3,5],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"app":{"pv":[76,71,89,67,55,36,37,44,36,42,34,32,33,46,31,22],"uu":[47,33,41,29,35,34,34,40,29,36,26,30,28,33,26,19],"cta":[0,0,0,0,1,3,13,14,2,5,3,4,3,13,4,3],"sub":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"scr":[15,8,12,8,7,6,9,6,6,8,9,10,12,8,7,4],"sec":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},"sec":{"study-cafe-hero":{"c":[0,0,0,0,0,0,0,0,309,499,479,510,573,575,642,436],"u":[0,0,0,0,0,0,0,0,238,398,366,407,459,430,478,326]},"study-cafe-feature":{"c":[0,0,0,0,0,0,0,0,64,137,106,68,111,113,132,83],"u":[0,0,0,0,0,0,0,0,56,112,86,64,95,92,112,77]},"study-cafe-barrier-free":{"c":[0,0,0,0,0,0,0,0,59,121,93,65,97,103,92,54],"u":[0,0,0,0,0,0,0,0,52,101,78,61,83,85,79,49]},"study-cafe-coupon":{"c":[0,0,0,0,0,0,0,0,48,85,73,42,79,81,84,52],"u":[0,0,0,0,0,0,0,0,43,73,60,39,69,71,72,48]},"study-cafe-bridge":{"c":[0,0,0,0,0,0,0,0,30,66,58,36,59,65,63,41],"u":[0,0,0,0,0,0,0,0,26,57,45,33,52,58,54,39]},"study-cafe-sales":{"c":[0,0,0,0,0,0,0,0,33,68,62,36,67,75,70,45],"u":[0,0,0,0,0,0,0,0,29,62,49,35,59,67,59,42]},"study-cafe-interview":{"c":[0,0,0,0,0,0,0,0,27,55,49,29,43,52,52,35],"u":[0,0,0,0,0,0,0,0,23,50,36,27,40,47,47,33]},"study-cafe-statement":{"c":[0,0,0,0,0,0,0,0,24,51,43,23,38,48,42,30],"u":[0,0,0,0,0,0,0,0,20,47,34,23,35,43,37,28]},"study-cafe-addon":{"c":[0,0,0,0,0,0,0,0,19,49,35,22,37,46,34,28],"u":[0,0,0,0,0,0,0,0,18,45,27,22,34,41,30,26]},"study-cafe-shops":{"c":[0,0,0,0,0,0,0,0,17,42,27,20,28,41,30,23],"u":[0,0,0,0,0,0,0,0,16,37,21,20,25,37,26,21]},"study-cafe-contact":{"c":[0,0,0,0,0,0,0,0,13,33,24,19,25,35,26,18],"u":[0,0,0,0,0,0,0,0,12,30,18,19,23,32,24,18]}},"cta":{"pingpong-top":{"c":[0,0,0,0,119,249,156,214,185,210,134,143,133,105,134,96],"u":[0,0,0,0,111,233,145,199,169,185,121,128,121,99,123,89]},"study-cafe-top":{"c":[0,0,0,0,67,121,83,82,73,75,54,75,76,82,111,49],"u":[0,0,0,0,60,109,75,72,68,63,52,68,73,62,88,45]},"promo-popup":{"c":[0,0,0,0,0,122,157,180,150,116,109,113,107,76,107,86],"u":[0,0,0,0,0,95,112,133,114,90,83,81,79,66,83,79]},"floating":{"c":[0,0,0,0,0,3,15,3,13,6,0,1,7,5,3,4],"u":[0,0,0,0,0,3,14,3,3,4,0,1,5,4,3,4]},"golf-top":{"c":[0,0,0,0,14,27,15,22,27,32,17,24,23,33,25,9],"u":[0,0,0,0,12,20,13,22,27,31,15,20,23,29,22,9]},"floating-mobile":{"c":[0,0,0,0,6,10,20,15,11,21,11,11,11,14,11,7],"u":[0,0,0,0,6,10,19,13,8,18,11,10,10,14,10,6]},"qr-pass-hero":{"c":[0,0,0,0,9,16,19,19,19,22,14,20,9,21,18,13],"u":[0,0,0,0,8,15,19,16,17,19,12,18,9,20,15,12]},"bridge-kiosk":{"c":[0,0,0,0,7,16,3,10,3,6,0,5,1,6,1,3],"u":[0,0,0,0,6,10,3,4,3,6,0,4,1,5,1,2]},"web_hero":{"c":[0,0,0,0,0,1,0,4,2,1,3,1,0,10,1,8],"u":[0,0,0,0,0,1,0,3,2,1,3,1,0,4,1,3]},"pricing-new-hero":{"c":[0,0,0,0,8,6,6,15,11,1,3,4,3,3,5,3],"u":[0,0,0,0,5,6,6,13,9,1,2,4,3,3,4,3]},"home_hero":{"c":[0,0,0,0,5,13,21,8,14,10,8,7,15,12,6,5],"u":[0,0,0,0,5,12,19,7,13,10,7,7,14,8,5,5]},"pricing-replace-hero":{"c":[0,0,0,0,2,24,22,22,25,15,13,14,10,7,9,8],"u":[0,0,0,0,2,20,21,18,25,14,13,11,9,6,8,7]},"kiosk-services":{"c":[0,0,0,0,1,2,6,3,2,2,1,0,0,0,1,2],"u":[0,0,0,0,1,2,5,2,2,2,1,0,0,0,1,1]},"pingpong-reviews":{"c":[0,0,0,0,0,8,15,6,3,7,4,2,1,2,7,3],"u":[0,0,0,0,0,7,10,6,3,7,4,2,1,2,7,2]},"bridge-barrier-free":{"c":[0,0,0,0,0,2,7,2,1,0,1,0,3,0,2,2],"u":[0,0,0,0,0,2,2,2,1,0,1,0,3,0,1,2]},"used-hero-buyback":{"c":[0,0,0,0,5,4,15,11,9,2,2,1,2,4,1,2],"u":[0,0,0,0,4,4,15,10,9,2,2,1,2,4,1,2]},"used-hero-toggle-buy":{"c":[0,0,0,0,0,0,0,0,9,4,10,8,3,13,3,4],"u":[0,0,0,0,0,0,0,0,7,4,7,6,3,9,3,3]},"used-hero-toggle-sell":{"c":[0,0,0,0,0,0,0,0,7,0,2,3,1,5,1,2],"u":[0,0,0,0,0,0,0,0,5,0,2,3,1,5,1,2]},"mobile_hero":{"c":[0,0,0,0,0,1,1,2,0,0,0,0,2,5,1,1],"u":[0,0,0,0,0,1,1,2,0,0,0,0,2,3,1,1]},"barrier-free-hero":{"c":[0,0,0,0,6,5,6,6,6,9,9,8,8,10,9,6],"u":[0,0,0,0,6,5,6,6,5,9,9,7,6,8,8,6]},"fitness-top":{"c":[0,0,0,0,5,4,6,6,9,5,5,3,9,1,2,1],"u":[0,0,0,0,5,4,5,6,8,5,5,3,9,1,2,1]},"used-buyback":{"c":[0,0,0,0,8,5,11,4,6,0,2,0,1,1,1,2],"u":[0,0,0,0,4,3,10,4,5,0,1,0,1,1,1,2]},"gnb-mobile":{"c":[0,0,0,0,3,20,12,14,12,19,7,11,5,8,14,10],"u":[0,0,0,0,3,20,11,14,12,17,7,11,5,7,14,10]},"used-hero-resale":{"c":[0,0,0,0,0,8,12,11,3,1,2,1,1,5,1,1],"u":[0,0,0,0,0,7,10,10,3,1,2,1,1,4,1,1]},"pricing-new-qrpass":{"c":[0,0,0,0,1,0,0,0,2,6,1,5,5,0,0,3],"u":[0,0,0,0,1,0,0,0,2,4,1,5,4,0,0,2]},"pricing-replace-buyback":{"c":[0,0,0,0,0,3,3,1,3,2,7,0,1,0,2,0],"u":[0,0,0,0,0,3,3,1,2,2,5,0,1,0,2,0]},"bridge-study-cafe":{"c":[0,0,0,0,6,7,5,6,3,6,10,4,3,2,5,4],"u":[0,0,0,0,6,7,5,5,3,5,7,3,3,2,4,4]},"web_services":{"c":[0,0,0,0,1,5,3,2,3,0,2,0,2,7,0,0],"u":[0,0,0,0,1,4,3,1,2,0,2,0,2,6,0,0]},"space-top":{"c":[0,0,0,0,4,5,16,3,4,9,6,10,9,12,6,2],"u":[0,0,0,0,4,4,15,3,4,9,5,9,8,10,5,2]},"kiosk-hero":{"c":[0,0,0,0,1,6,8,4,4,9,2,4,8,11,1,3],"u":[0,0,0,0,1,5,8,4,3,9,2,4,6,7,1,2]},"home_bottom":{"c":[0,0,0,0,0,0,4,1,3,0,2,1,1,0,2,0],"u":[0,0,0,0,0,0,3,1,3,0,2,1,1,0,2,0]},"pricing-replace-qrpass":{"c":[0,0,0,0,0,0,5,3,3,3,4,2,2,0,1,5],"u":[0,0,0,0,0,0,4,3,3,3,3,2,2,0,1,5]},"pricing-replace-plan":{"c":[0,0,0,0,1,1,4,9,12,2,2,2,6,1,2,3],"u":[0,0,0,0,1,1,4,7,10,2,2,2,4,1,2,2]},"used-resale":{"c":[0,0,0,0,0,2,5,6,1,0,0,0,0,0,2,0],"u":[0,0,0,0,0,1,3,6,1,0,0,0,0,0,2,0]},"bridge-pingpong":{"c":[0,0,0,0,0,2,3,6,3,1,0,1,0,0,1,0],"u":[0,0,0,0,0,2,3,6,1,1,0,1,0,0,1,0]},"used-buyback-replace":{"c":[0,0,0,0,0,0,0,0,5,1,0,0,1,0,0,2],"u":[0,0,0,0,0,0,0,0,5,1,0,0,1,0,0,1]},"study-cafe-barrier-free":{"c":[0,0,0,0,1,6,5,2,3,11,3,3,4,3,6,1],"u":[0,0,0,0,1,6,5,2,2,9,3,3,4,3,3,1]},"mobile_services":{"c":[0,0,0,0,1,1,6,3,0,3,0,1,1,6,1,1],"u":[0,0,0,0,1,1,4,3,0,2,0,1,1,6,1,1]},"pingpong-startup-1-bottom":{"c":[0,0,0,0,0,2,5,1,3,0,1,1,3,1,0,1],"u":[0,0,0,0,0,2,5,1,3,0,1,1,2,1,0,1]},"bridge":{"c":[0,0,0,0,11,0,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,11,0,0,0,0,0,0,0,0,0,0,0]},"gnb":{"c":[0,0,0,0,2,5,5,6,6,13,3,7,6,9,5,6],"u":[0,0,0,0,2,5,5,6,6,13,3,6,6,9,4,6]},"pricing-new-product":{"c":[0,0,0,0,2,2,1,5,3,3,1,1,3,1,1,2],"u":[0,0,0,0,2,2,1,5,2,3,1,1,2,1,1,2]},"pricing-new-closing":{"c":[0,0,0,0,0,2,0,2,1,0,2,0,0,0,0,1],"u":[0,0,0,0,0,1,0,2,1,0,2,0,0,0,0,1]},"qr-pass-recommend":{"c":[0,0,0,0,1,1,2,1,4,3,0,3,2,0,0,1],"u":[0,0,0,0,1,1,1,1,4,3,0,3,2,0,0,1]},"bridge-golf":{"c":[0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0]},"footer":{"c":[0,0,0,0,1,10,15,16,6,16,8,4,5,9,7,11],"u":[0,0,0,0,1,10,15,15,5,16,6,3,5,8,6,10]},"pricing-new-buyback":{"c":[0,0,0,0,1,1,2,0,2,1,0,2,1,0,0,0],"u":[0,0,0,0,1,1,1,0,2,1,0,2,1,0,0,0]},"question_contact":{"c":[0,0,0,0,0,1,5,0,0,0,0,1,0,0,0,0],"u":[0,0,0,0,0,1,4,0,0,0,0,1,0,0,0,0]},"qr-pass-option":{"c":[0,0,0,0,0,0,4,6,1,1,5,3,1,2,4,2],"u":[0,0,0,0,0,0,4,6,1,1,4,3,1,2,4,2]},"used-closing-buyback":{"c":[0,0,0,0,0,0,0,3,0,1,1,0,0,0,0,0],"u":[0,0,0,0,0,0,0,3,0,1,1,0,0,0,0,0]},"pingpong-calculator":{"c":[0,0,0,0,2,3,1,5,0,2,4,1,2,1,1,0],"u":[0,0,0,0,2,3,1,4,0,2,4,1,2,1,1,0]},"pingpong-startup-1-top":{"c":[0,0,0,0,1,0,2,3,0,0,0,1,1,0,1,0],"u":[0,0,0,0,1,0,2,3,0,0,0,1,1,0,1,0]},"pricing-new-quote":{"c":[0,0,0,0,1,0,0,2,0,0,0,0,0,1,0,0],"u":[0,0,0,0,1,0,0,1,0,0,0,0,0,1,0,0]},"pingpong-recommend-1":{"c":[0,0,0,0,0,2,1,2,1,2,0,0,0,2,1,0],"u":[0,0,0,0,0,2,1,2,1,2,0,0,0,2,1,0]},"store_hero":{"c":[0,0,0,0,1,1,3,2,2,6,1,0,0,3,1,2],"u":[0,0,0,0,1,1,3,2,1,6,1,0,0,2,1,2]},"qr-pass-manage":{"c":[0,0,0,0,0,1,1,0,2,0,0,0,0,0,0,1],"u":[0,0,0,0,0,1,1,0,2,0,0,0,0,0,0,1]},"study-cafe-bottom":{"c":[0,0,0,0,1,0,1,0,2,3,4,0,0,1,0,0],"u":[0,0,0,0,1,0,1,0,1,3,4,0,0,1,0,0]},"used-closing-stock":{"c":[0,0,0,0,0,0,0,0,0,4,2,0,2,1,1,0],"u":[0,0,0,0,0,0,0,0,0,4,2,0,1,1,1,0]},"bridge-qr-pass":{"c":[0,0,0,0,0,1,2,2,0,4,0,2,3,0,1,0],"u":[0,0,0,0,0,1,2,2,0,3,0,2,3,0,1,0]},"barrier-free-solution-tab-split":{"c":[0,0,0,0,0,0,0,0,0,2,0,0,0,3,1,0],"u":[0,0,0,0,0,0,0,0,0,1,0,0,0,2,1,0]},"barrier-free-solution-standard":{"c":[0,0,0,0,0,0,0,0,0,1,2,0,1,1,0,0],"u":[0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,0]},"golf-qr":{"c":[0,0,0,0,0,0,0,1,1,0,0,2,0,0,0,0],"u":[0,0,0,0,0,0,0,1,1,0,0,2,0,0,0,0]},"used-newdevice-replace":{"c":[0,0,0,0,0,0,0,0,0,0,1,2,0,1,0,0],"u":[0,0,0,0,0,0,0,0,0,0,1,1,0,1,0,0]},"golf-bottom":{"c":[0,0,0,0,0,0,0,0,1,0,0,1,2,0,0,1],"u":[0,0,0,0,0,0,0,0,1,0,0,1,1,0,0,1]},"question_hero":{"c":[0,0,0,0,0,1,0,1,0,0,0,0,0,2,1,0],"u":[0,0,0,0,0,1,0,1,0,0,0,0,0,1,1,0]},"pingpong-recommend-3":{"c":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,2],"u":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1]},"qr-pass-banner":{"c":[0,0,0,0,2,0,3,0,1,2,0,1,0,0,0,1],"u":[0,0,0,0,2,0,3,0,1,2,0,1,0,0,0,1]},"bridge-fitness":{"c":[0,0,0,0,1,0,0,0,0,0,1,0,2,0,0,0],"u":[0,0,0,0,1,0,0,0,0,0,1,0,2,0,0,0]},"space-bottom":{"c":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]},"space-qr":{"c":[0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0]},"pingpong-startup-2-bottom":{"c":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]},"pingpong-kiosk":{"c":[0,0,0,0,1,1,1,1,0,2,1,0,1,0,0,1],"u":[0,0,0,0,1,1,1,1,0,2,1,0,1,0,0,1]},"pingpong-qr":{"c":[0,0,0,0,1,1,1,0,1,0,0,0,0,0,1,1],"u":[0,0,0,0,1,1,1,0,1,0,0,0,0,0,1,1]},"web_bottom":{"c":[0,0,0,0,0,1,1,1,0,0,0,0,0,1,0,0],"u":[0,0,0,0,0,1,1,1,0,0,0,0,0,1,0,0]},"golf-kiosk":{"c":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0]},"update_hero":{"c":[0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0],"u":[0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0]},"feature_hero":{"c":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0]},"fitness-barrier-free":{"c":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]},"pingpong-select-banner":{"c":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]},"feature_count":{"c":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]},"shop_bottom":{"c":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]},"golf-zero01":{"c":[0,0,0,0,0,2,1,1,1,2,0,1,1,0,0,1],"u":[0,0,0,0,0,2,1,1,1,2,0,1,1,0,0,1]},"pricing-replace-quote":{"c":[0,0,0,0,0,1,0,0,0,1,0,1,0,1,2,0],"u":[0,0,0,0,0,1,0,0,0,1,0,1,0,1,2,0]},"pingpong-recommend-2":{"c":[0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0],"u":[0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0]},"golf-solution":{"c":[0,0,0,0,0,1,0,1,0,0,0,2,1,2,0,0],"u":[0,0,0,0,0,1,0,1,0,0,0,2,1,2,0,0]},"bridge-space":{"c":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0]},"pingpong-startup-3-bottom":{"c":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0]},"barrier-free-promotion-kiosk":{"c":[0,0,0,0,0,0,1,0,1,3,2,0,2,0,0,0],"u":[0,0,0,0,0,0,1,0,1,3,2,0,2,0,0,0]},"barrier-free-qr":{"c":[0,0,0,0,0,0,2,0,0,3,1,0,0,0,0,0],"u":[0,0,0,0,0,0,2,0,0,3,1,0,0,0,0,0]},"promo250513-bottom":{"c":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0]},"pingpong-startup-5-top":{"c":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0]},"sharead-bottom":{"c":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0]},"sharead-hero":{"c":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0]},"barrier-free-lineup-basic":{"c":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},"store_bottom":{"c":[0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,1],"u":[0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,1]},"kiosk-bottom":{"c":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},"pingpong-startup-4-bottom":{"c":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"u":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0]},"used-hero-replace":{"c":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0],"u":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0]},"pricing-replace-closing":{"c":[0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0],"u":[0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0]},"used-newdevice-new":{"c":[0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0],"u":[0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0]},"barrier-free-lineup-adjustable":{"c":[0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,1],"u":[0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,1]},"used-faq-replace":{"c":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0],"u":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0]},"pingpong-bottom":{"c":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],"u":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0]},"barrier-free-solution-split":{"c":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0],"u":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0]},"update_post_hero":{"c":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],"u":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0]},"mobile_bottom":{"c":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"u":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0]},"barrier-free-promotion-changeup":{"c":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"u":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0]},"barrier-free-bottom":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0]},"fitness-qr":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0]},"interview_ep01_bottom":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]},"experience-modal":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]}},"lbl":{"pingpong-top\u0001제품소개서":[0,0,0,0,104,214,137,191,164,202,125,133,119,94,121,85],"study-cafe-top\u0001제품소개서":[0,0,0,0,64,107,71,70,66,69,48,64,63,61,96,39],"promo-popup\u0001키오스크 교체 프로모션":[0,0,0,0,0,122,157,180,150,116,109,113,107,76,83,51],"floating\u0001전화상담":[0,0,0,0,0,0,3,1,11,4,0,0,4,2,0,2],"golf-top\u0001제품소개서":[0,0,0,0,13,22,15,20,25,30,15,22,20,29,24,9],"promo-popup\u0001체험 매장 팝업":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,24,35],"pingpong-top\u0001빠른 상담":[0,0,0,0,14,34,19,23,21,8,9,10,14,11,13,10],"floating-mobile\u0001전화상담":[0,0,0,0,2,4,5,7,4,14,4,5,3,8,5,2],"study-cafe-top\u0001빠른 상담":[0,0,0,0,3,12,12,12,7,6,6,11,11,21,15,10],"qr-pass-hero\u0001제품 소개서":[0,0,0,0,9,14,16,17,16,18,9,14,9,18,16,13],"bridge-kiosk\u0001신규 도입":[0,0,0,0,1,7,0,7,1,1,0,2,0,2,0,2],"web_hero\u0001제품소개서":[0,0,0,0,0,1,0,4,2,1,3,1,0,8,1,5],"pricing-new-hero\u0001빠른상담":[0,0,0,0,7,3,2,1,2,1,0,1,2,1,1,1],"home_hero\u0001제품소개서":[0,0,0,0,4,11,13,5,11,6,5,6,12,8,4,4],"pricing-replace-hero\u0001빠른상담":[0,0,0,0,1,8,10,9,8,8,6,7,3,6,3,5],"kiosk-services\u0001자세히 알아보기":[0,0,0,0,1,2,6,3,2,2,1,0,0,0,1,2],"pingpong-reviews\u0001더 많은 매장 살펴보기":[0,0,0,0,0,8,15,6,3,7,4,2,1,2,7,3],"bridge-barrier-free\u0001매입 · 중고 더 알아보기":[0,0,0,0,0,0,5,1,0,0,1,0,0,0,0,1],"used-hero-buyback\u0001저희가 살게요":[0,0,0,0,5,4,15,11,9,2,2,1,2,4,1,2],"used-hero-toggle-buy\u0001매입":[0,0,0,0,0,0,0,0,9,4,10,8,3,13,3,4],"used-hero-toggle-sell\u0001판매":[0,0,0,0,0,0,0,0,7,0,2,3,1,5,1,2],"mobile_hero\u0001제품소개서":[0,0,0,0,0,1,1,2,0,0,0,0,2,5,1,1],"barrier-free-hero\u0001제품소개서":[0,0,0,0,6,5,5,6,5,8,7,7,7,10,9,6],"fitness-top\u0001제품소개서":[0,0,0,0,4,2,6,6,9,5,4,3,7,1,2,1],"used-buyback\u0001매입 상담받기":[0,0,0,0,8,5,11,4,1,0,0,0,0,0,0,0],"bridge-kiosk\u0001교체 전용":[0,0,0,0,3,4,1,2,0,0,0,2,0,0,1,0],"pricing-replace-hero\u0001제품소개서":[0,0,0,0,1,15,12,13,17,7,7,7,7,1,6,3],"gnb-mobile\u0001빠른 상담 ⚡️":[0,0,0,0,3,20,12,14,12,19,7,11,5,8,14,10],"floating-mobile\u0001카톡상담":[0,0,0,0,4,5,13,4,4,5,5,3,4,5,5,4],"used-hero-resale\u0001130만원~200만원":[0,0,0,0,0,8,12,11,1,0,0,0,0,0,0,0],"pricing-new-qrpass\u0001QR PASS 보러가기":[0,0,0,0,1,0,0,0,2,6,1,5,5,0,0,3],"pricing-replace-buyback\u0001매입 · 중고 더 알아보기":[0,0,0,0,0,3,3,1,3,2,7,0,1,0,2,0],"bridge-study-cafe\u0001매입 · 중고 더 알아보기":[0,0,0,0,1,2,2,4,0,0,6,4,2,1,1,2],"web_services\u0001자세히 알아보기":[0,0,0,0,1,5,3,2,3,0,2,0,2,7,0,0],"space-top\u0001제품소개서":[0,0,0,0,4,3,14,3,3,7,5,8,8,10,5,2],"golf-top\u0001빠른 상담":[0,0,0,0,1,5,0,2,2,2,2,2,3,4,1,0],"bridge-kiosk\u0001매입 · 중고 더 알아보기":[0,0,0,0,1,5,2,1,1,5,0,1,1,2,0,1],"kiosk-hero\u0001제품소개서":[0,0,0,0,1,5,7,2,3,9,2,4,6,9,1,3],"floating\u0001카톡상담":[0,0,0,0,0,2,8,2,1,2,0,1,1,2,2,1],"home_bottom\u0001서비스 문의":[0,0,0,0,0,0,4,1,3,0,2,1,1,0,2,0],"pricing-replace-qrpass\u0001QR PASS 보러가기":[0,0,0,0,0,0,5,3,3,3,4,2,2,0,1,5],"pricing-replace-plan\u0001신규 창업 자세히 보기":[0,0,0,0,1,1,4,9,12,2,2,2,6,1,2,3],"pricing-new-hero\u0001제품소개서":[0,0,0,0,1,3,4,14,9,0,3,3,1,2,4,2],"used-resale\u0001중고 구매 상담받기":[0,0,0,0,0,2,5,6,0,0,0,0,0,0,0,0],"bridge-pingpong\u0001신규 도입":[0,0,0,0,0,0,2,1,3,0,0,0,0,0,0,0],"used-buyback-replace\u0001교체 혜택 보기":[0,0,0,0,0,0,0,0,5,1,0,0,1,0,0,2],"study-cafe-barrier-free\u0001배리어프리 바로가기":[0,0,0,0,1,6,5,2,3,11,3,3,4,3,6,1],"mobile_services\u0001자세히 알아보기":[0,0,0,0,1,1,6,3,0,3,0,1,1,6,1,1],"qr-pass-hero\u0001빠른 상담":[0,0,0,0,0,2,3,2,3,4,3,6,0,3,2,0],"pingpong-startup-1-bottom\u0001키오스크 패키지 상담받기":[0,0,0,0,0,2,5,1,3,0,1,1,3,1,0,1],"home_hero\u0001빠른 상담":[0,0,0,0,1,2,7,3,3,4,3,1,3,4,2,1],"web_hero\u0001빠른 상담":[0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,3],"bridge\u0001pricing-replace":[0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0],"bridge\u0001quick-consult":[0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],"bridge-study-cafe\u0001신규 도입":[0,0,0,0,3,2,2,2,2,2,2,0,0,0,2,0],"gnb\u0001빠른 상담 ⚡️":[0,0,0,0,2,4,5,6,6,13,3,7,6,9,5,6],"space-top\u0001빠른 상담":[0,0,0,0,0,2,2,0,1,2,1,2,1,2,1,0],"pricing-new-product\u0001교체 전용 보기":[0,0,0,0,2,2,1,5,3,3,1,1,3,1,1,2],"bridge-barrier-free\u0001교체 전용":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"bridge-study-cafe\u0001교체 전용":[0,0,0,0,1,3,1,0,1,4,2,0,1,1,2,2],"pricing-new-closing\u0001빠른 상담":[0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0],"qr-pass-recommend\u0001지금 바로 상담받기":[0,0,0,0,1,1,2,1,4,3,0,3,2,0,0,1],"bridge-golf\u0001신규 도입":[0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0],"floating\u0001빠른상담":[0,0,0,0,0,1,4,0,1,0,0,0,2,1,1,1],"footer\u0001카카오톡 문의":[0,0,0,0,0,5,6,5,3,6,0,1,3,3,4,4],"pricing-new-buyback\u0001매입 · 중고 더 알아보기":[0,0,0,0,1,1,2,0,2,1,0,2,1,0,0,0],"question_contact\u0001이메일 문의":[0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0],"bridge-barrier-free\u0001신규 도입":[0,0,0,0,0,0,2,1,0,0,0,0,3,0,2,1],"qr-pass-option\u0001견적서 받기":[0,0,0,0,0,0,4,6,1,1,5,3,1,2,4,2],"footer\u00011899-1784":[0,0,0,0,0,1,1,6,0,0,0,2,1,1,1,3],"used-closing-buyback\u0001빠른 상담":[0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0],"pingpong-calculator\u0001견적서 받기":[0,0,0,0,2,3,1,5,0,2,4,1,2,1,1,0],"pingpong-startup-1-top\u0001키오스크 패키지 상담받기":[0,0,0,0,1,0,2,3,0,0,0,1,1,0,1,0],"pricing-new-quote\u0001빠른상담":[0,0,0,0,1,0,0,2,0,0,0,0,0,1,0,0],"pingpong-recommend-1\u0001맞춤 상담":[0,0,0,0,0,2,1,2,1,2,0,0,0,2,1,0],"used-buyback\u0001제로아이즈 매입 상담받기":[0,0,0,0,0,0,0,0,5,0,2,0,1,1,1,2],"store_hero\u0001제품소개서":[0,0,0,0,1,1,2,1,2,6,1,0,0,3,1,1],"used-hero-resale\u0001인증 중고 130만원부터":[0,0,0,0,0,0,0,0,2,1,2,1,1,5,1,1],"qr-pass-manage\u0001지금 바로 상담받기":[0,0,0,0,0,1,1,0,2,0,0,0,0,0,0,1],"study-cafe-bottom\u0001제품소개서":[0,0,0,0,1,0,1,0,2,3,3,0,0,1,0,0],"footer\u0001제품소개서":[0,0,0,0,1,2,4,3,3,4,4,1,1,4,0,0],"used-closing-stock\u0001제품소개서":[0,0,0,0,0,0,0,0,0,4,2,0,2,1,1,0],"bridge-qr-pass\u0001교체 전용":[0,0,0,0,0,0,0,1,0,3,0,0,1,0,1,0],"footer\u0001상담문의":[0,0,0,0,0,2,4,2,0,6,2,0,0,1,2,4],"barrier-free-solution-tab-split\u0001견적 상담받기":[0,0,0,0,0,0,0,0,0,2,0,0,0,3,1,0],"barrier-free-solution-standard\u0001견적 상담받기":[0,0,0,0,0,0,0,0,0,1,2,0,1,1,0,0],"qr-pass-hero\u0001Product Brochure":[0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0],"footer\u0001Contact Us":[0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0],"golf-qr\u0001QR PASS 보러가기":[0,0,0,0,0,0,0,1,1,0,0,2,0,0,0,0],"used-newdevice-replace\u0001자세히 보기":[0,0,0,0,0,0,0,0,0,0,1,2,0,1,0,0],"golf-bottom\u0001제품소개서":[0,0,0,0,0,0,0,0,1,0,0,1,2,0,0,1],"kiosk-hero\u0001빠른 상담":[0,0,0,0,0,1,1,2,1,0,0,0,2,2,0,0],"question_hero\u0001제품소개서":[0,0,0,0,0,1,0,0,0,0,0,0,0,2,0,0],"pingpong-recommend-3\u0001맞춤 상담":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,2],"bridge\u0001pricing-new":[0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0],"bridge\u0001pricing-used":[0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],"qr-pass-banner\u0001우리 매장에 맞는 키오스크 찾기":[0,0,0,0,2,0,3,0,1,2,0,1,0,0,0,1],"bridge-study-cafe\u0001지금 바로 상담받기":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"bridge-fitness\u0001지금 바로 상담받기":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"fitness-top\u0001빠른 상담":[0,0,0,0,1,1,0,0,0,0,1,0,2,0,0,0],"pingpong-top\u0001Product Brochure":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"space-bottom\u0001제품소개서":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"space-qr\u0001QR PASS 보러가기":[0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0],"pingpong-startup-2-bottom\u0001키오스크 패키지 상담받기":[0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],"bridge-kiosk\u0001지금 바로 상담받기":[0,0,0,0,2,0,0,0,1,0,0,0,0,2,0,0],"pingpong-kiosk\u0001우리 매장에 맞는 키오스크 찾기":[0,0,0,0,1,1,1,1,0,2,1,0,1,0,0,1],"pingpong-qr\u0001QR PASS 보러가기":[0,0,0,0,1,1,1,0,1,0,0,0,0,0,1,1],"web_bottom\u0001서비스 문의":[0,0,0,0,0,1,1,1,0,0,0,0,0,1,0,0],"golf-kiosk\u0001우리 매장에 맞는 키오스크 찾기":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"question_contact\u0001자세히 보기":[0,0,0,0,0,1,2,0,0,0,0,1,0,0,0,0],"update_hero\u0001제품소개서":[0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,0],"study-cafe-top\u0001产品介绍":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"study-cafe-top\u0001快速咨询":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"feature_hero\u0001제품소개서":[0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0],"pingpong-top\u0001製品紹介書":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"fitness-barrier-free\u0001배리어프리 바로가기":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"bridge-pingpong\u0001교체 전용":[0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0],"pingpong-select-banner\u0001빠른 상담":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"feature_count\u0001설치 매장 보러가기":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"shop_bottom\u0001서비스 문의":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"pricing-replace-hero\u0001Product Introduction":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"fitness-top\u0001Product Introduction":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"gnb\u0001Quick Consultation ⚡️":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0],"golf-zero01\u0001견적서 받기":[0,0,0,0,0,2,1,1,1,2,0,1,1,0,0,1],"bridge-pingpong\u0001매입 · 중고 더 알아보기":[0,0,0,0,0,1,1,2,0,0,0,1,0,0,1,0],"pricing-replace-quote\u0001빠른상담":[0,0,0,0,0,1,0,0,0,1,0,1,0,1,2,0],"pingpong-recommend-2\u0001맞춤 상담":[0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0],"bridge-qr-pass\u0001신규 도입":[0,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0],"golf-solution\u0001지금 바로 상담받기":[0,0,0,0,0,1,0,1,0,0,0,2,1,2,0,0],"store_hero\u0001빠른 상담 ⚡️":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,1],"bridge-space\u0001신규 도입":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"pingpong-startup-3-bottom\u0001키오스크 패키지 상담받기":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"barrier-free-promotion-kiosk\u0001배리어프리 키오스크 견적받기":[0,0,0,0,0,0,1,0,1,3,2,0,2,0,0,0],"barrier-free-qr\u0001QR PASS 보러가기":[0,0,0,0,0,0,2,0,0,3,1,0,0,0,0,0],"promo250513-bottom\u0001교체 특가로 상담받기":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"pingpong-startup-5-top\u0001인테리어 패키지 상담받기":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"bridge-qr-pass\u0001지금 바로 상담받기":[0,0,0,0,0,0,2,0,0,0,0,1,0,0,0,0],"question_contact\u0001상담 신청하기":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"sharead-bottom\u0001제품소개서":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"sharead-hero\u0001제품소개서":[0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"barrier-free-hero\u0001빠른 상담":[0,0,0,0,0,0,1,0,1,1,2,1,1,0,0,0],"home_hero\u0001Product Brochure":[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"bridge-pingpong\u0001지금 바로 상담받기":[0,0,0,0,0,0,0,2,0,1,0,0,0,0,0,0],"barrier-free-lineup-basic\u0001기본형 견적받기":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"store_bottom\u0001빠른 상담 ⚡️":[0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,1],"kiosk-bottom\u0001서비스 문의":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"question_hero\u0001빠른 상담":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0],"bridge-qr-pass\u0001매입 · 중고 더 알아보기":[0,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0],"pricing-new-closing\u0001제품소개서":[0,0,0,0,0,0,0,2,0,0,2,0,0,0,0,1],"pingpong-startup-4-bottom\u0001프차 패키지 상담받기":[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"used-hero-replace\u0001교체 혜택 보기":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0],"used-resale\u0001빠른상담":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,2,0],"bridge-barrier-free\u0001지금 바로 상담받기":[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],"pricing-replace-closing\u0001제품소개서":[0,0,0,0,0,0,0,0,2,1,1,0,0,0,0,0],"used-newdevice-new\u0001자세히 보기":[0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,0],"pricing-replace-closing\u0001빠른 상담":[0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0],"barrier-free-lineup-adjustable\u0001조절형 견적받기":[0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,1],"used-faq-replace\u0001교체 혜택 보기":[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0],"used-closing-buyback\u0001빠른상담":[0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0],"study-cafe-bottom\u0001빠른 상담":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],"bridge-fitness\u0001신규 도입":[0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0],"pingpong-bottom\u0001빠른 상담":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],"barrier-free-solution-split\u0001견적 상담받기":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0],"update_post_hero\u0001제품소개서":[0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0],"mobile_bottom\u0001서비스 문의":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"floating-mobile\u0001Consultation KakaoTalk":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"floating-mobile\u0001consultation téléphonique":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"barrier-free-promotion-changeup\u0001체인지업 상담받기":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0],"study-cafe-top\u0001Product Brochure":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0],"study-cafe-top\u0001Quick Consultation":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0],"bridge-fitness\u0001매입 · 중고 더 알아보기":[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0],"barrier-free-bottom\u0001견적 문의":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],"fitness-qr\u0001QR PASS 보러가기":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],"interview_ep01_bottom\u0001교체 상담 신청 ⚡":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"experience-modal\u0001빠른 상담":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],"pingpong-top\u0001Quick Consultation":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]},"step":{"studycafe\u0001pay":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,13,11],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,10]},"pingpong\u0001enter":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,21],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,21]},"pingpong\u0001pay":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,21],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,21]},"studycafe\u0001enter":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,10],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,8]},"pingpong\u0001screen_auto_up":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,20],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,20]},"studycafe\u0001room_door":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0]},"studycafe\u0001seat_open":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,7]},"studycafe\u0001leave_app":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,2],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2]},"studycafe\u0001leave_qr":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1]}},"enter":{"pingpong":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,18,32],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,16,30]},"studycafe":{"c":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,23,25],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,22,23]}},"way":{"광고":[0,0,0,39,47,50,43,39,43,43,28,35,29,36,38,22],"검색·블로그":[0,0,0,7,14,7,12,18,16,7,8,5,5,5,3,4],"직접":[0,0,0,0,0,2,1,1,2,1,1,4,0,1,0,0],"기타":[0,0,0,3,13,2,4,6,0,4,1,4,1,7,3,0]},"order":{"study-cafe":[{"loc":"study-cafe-hero","h":0.14510668028161444},{"loc":"study-cafe-feature","h":0.26261202101359704},{"loc":"study-cafe-barrier-free","h":0.025259311011984736},{"loc":"study-cafe-coupon","h":0.05053037835223303},{"loc":"study-cafe-sales","h":0.07445954479496963},{"loc":"study-cafe-bridge","h":0.06134200166603966},{"loc":"study-cafe-interview","h":0.03471811683774923},{"loc":"study-cafe-statement","h":0.048368893427204816},{"loc":"study-cafe-addon","h":0.12103559816198205},{"loc":"study-cafe-shops","h":0.11422952383511582},{"loc":"study-cafe-contact","h":0.038695114741763854}]},"locPage":{"study-cafe-hero":"study-cafe","study-cafe-feature":"study-cafe","study-cafe-barrier-free":"study-cafe","study-cafe-coupon":"study-cafe","study-cafe-bridge":"study-cafe","study-cafe-sales":"study-cafe","study-cafe-interview":"study-cafe","study-cafe-statement":"study-cafe","study-cafe-addon":"study-cafe","study-cafe-shops":"study-cafe","study-cafe-contact":"study-cafe","pingpong-top":"pingpong","study-cafe-top":"study-cafe","promo-popup":"공통","floating":"공통","golf-top":"golf","floating-mobile":"공통","qr-pass-hero":"qr-pass","pricing-new-hero":"pricing-new","home_hero":"home","pricing-replace-hero":"pricing-replace","pingpong-reviews":"pingpong","barrier-free-hero":"barrier-free","gnb-mobile":"공통","pricing-new-qrpass":"pricing-new","pricing-replace-buyback":"pricing-replace","space-top":"space","home_bottom":"home","pricing-replace-qrpass":"pricing-replace","pricing-replace-plan":"pricing-replace","pingpong-startup-1-bottom":"pingpong","gnb":"공통","pricing-new-product":"pricing-new","pricing-new-closing":"pricing-new","qr-pass-recommend":"qr-pass","footer":"공통","pricing-new-buyback":"pricing-new","qr-pass-option":"qr-pass","pingpong-calculator":"pingpong","pingpong-startup-1-top":"pingpong","pricing-new-quote":"pricing-new","pingpong-recommend-1":"pingpong","qr-pass-manage":"qr-pass","study-cafe-bottom":"study-cafe","barrier-free-solution-tab-split":"barrier-free","barrier-free-solution-standard":"barrier-free","golf-qr":"golf","golf-bottom":"golf","pingpong-recommend-3":"pingpong","qr-pass-banner":"qr-pass","space-bottom":"space","space-qr":"space","pingpong-startup-2-bottom":"pingpong","pingpong-kiosk":"pingpong","pingpong-qr":"pingpong","golf-kiosk":"golf","pingpong-select-banner":"pingpong","golf-zero01":"golf","pricing-replace-quote":"pricing-replace","pingpong-recommend-2":"pingpong","golf-solution":"golf","pingpong-startup-3-bottom":"pingpong","barrier-free-promotion-kiosk":"barrier-free","barrier-free-qr":"barrier-free","pingpong-startup-5-top":"pingpong","barrier-free-lineup-basic":"barrier-free","pingpong-startup-4-bottom":"pingpong","pricing-replace-closing":"pricing-replace","barrier-free-lineup-adjustable":"barrier-free","pingpong-bottom":"pingpong","barrier-free-solution-split":"barrier-free","barrier-free-promotion-changeup":"barrier-free","barrier-free-bottom":"barrier-free"},"last":"2026-12-04"};
 /* ── 공홈 GA › 페이지 속 행동 ───────────────────────────────
-   GSEC = gasec.js 가 만든 덩어리. 주차축은 ZMD 와 같다(월요일 시작, 최근 16주). */
-let GA_SUB = 'now', GSEC_PAGE = 'study-cafe', GSEC_WK = 4;
-
+   세 가지에만 답한다 : 몇 명 와서 몇 명이 상담까지 갔나 · 어디까지 읽나 · 어느 버튼이 눌리나
+   비중을 크게, 실수치는 회색으로 작게. */
+let GA_SUB = 'now', GSEC_PAGE = 'pingpong', GSEC_WK = 4;
 function setGaSub(v) { GA_SUB = v; vGa(); }
 function setSecPage(v) { GSEC_PAGE = v; vGa(); }
 function setSecWk(v) { GSEC_WK = v; vGa(); }
 
-/* 섹션·자리 이름을 사람 말로 */
-const SECKO = {
-  hero:'첫 화면', top:'상단', feature:'기능 소개', 'barrier-free':'배리어프리', coupon:'쿠폰',
-  sales:'매출 이야기', bridge:'넘어가는 구간', interview:'인터뷰', statement:'한마디',
-  addon:'부가 서비스', shops:'도입 매장', contact:'문의', price:'가격', faq:'자주 묻는 질문',
-  gnb:'상단 메뉴', 'gnb-mobile':'상단 메뉴(모바일)', footer:'맨 아래', floating:'떠 있는 버튼',
-  'floating-mobile':'떠 있는 버튼(모바일)', 'promo-popup':'팝업', home_hero:'홈 첫 화면'
-};
-const PAGE_KO = { 'study-cafe':'스터디카페', pingpong:'탁구장', golf:'골프연습장',
-  'qr-pass':'QR PASS', 'barrier-free':'배리어프리', 'pricing-replace':'교체 프라이싱',
-  'pricing-new':'신규 프라이싱', 'pricing-used':'중고 프라이싱', space:'공간예약',
-  boardgame:'보드게임', gym:'운동시설', readroom:'독서실', lounge:'라운지', home:'홈',
-  '공통':'모든 페이지 공통', '기타':'기타' };
-const secKo = loc => {
-  const p = GSEC.pageOf[loc] || '';
-  let t = loc;
-  if (p && p !== '공통' && p !== '기타' && loc.indexOf(p) === 0) t = loc.slice(p.length).replace(/^[-_]/, '');
-  return SECKO[t] || SECKO[loc] || t || loc;
-};
-const pageKo = p => PAGE_KO[p] || p;
+const PKO = { 'study-cafe':'스터디카페', pingpong:'탁구장', golf:'골프연습장', 'qr-pass':'QR PASS',
+  'barrier-free':'배리어프리', 'pricing-new':'신규 창업', 'pricing-replace':'키오스크 교체',
+  'pricing-used':'중고 키오스크', space:'공간예약', gym:'운동시설', readroom:'독서실',
+  home:'홈', brochure:'제품소개서', adminweb:'관리자웹', app:'모바일앱', lineup:'제품 라인업' };
+const SKO = { hero:'첫 화면', top:'상단', feature:'기능 소개', 'barrier-free':'배리어프리',
+  coupon:'쿠폰', sales:'매출 이야기', bridge:'가격 안내', interview:'인터뷰', statement:'한마디',
+  addon:'부가 서비스', shops:'도입 매장', contact:'문의', bottom:'맨 아래', gnb:'상단 메뉴',
+  'gnb-mobile':'상단 메뉴(모바일)', footer:'맨 아래', floating:'떠 있는 버튼',
+  'floating-mobile':'떠 있는 버튼(모바일)', 'promo-popup':'팝업', home_hero:'홈 첫 화면' };
+const STKO = { enter:'들어옴', seat_open:'좌석 고름', pay:'결제함', room_door:'룸 들어감',
+  screen_auto_up:'화면 올림', leave_app:'앱으로 나감', leave_qr:'QR로 나감' };
+const pko = p => PKO[p] || p;
+const sko = loc => { const pg = GSEC.locPage[loc];
+  let t = loc; if (pg && pg !== '공통' && loc.indexOf(pg) === 0) t = loc.slice(pg.length).replace(/^[-_]/, '');
+  return SKO[t] || SKO[loc] || t; };
 
-/* 고른 기간의 주차 인덱스 */
-function secIdx() {
-  const n = GSEC.weeks.length, k = Math.min(GSEC_WK, n);
-  const out = []; for (let i = n - k; i < n; i++) out.push(i);
-  return out;
+/* 고른 기간 */
+function secIdx() { const n = GSEC.weeks.length, k = Math.min(GSEC_WK, n);
+  const o = []; for (let i = n - k; i < n; i++) o.push(i); return o; }
+const sSum = (a, idx) => idx.reduce((s, i) => s + ((a && a[i]) || 0), 0);
+function secLabel() {
+  const idx = secIdx(), w0 = GSEC.weeks[idx[0]], w1 = GSEC.weeks[idx[idx.length - 1]] + 6;
+  const d = x => { const t = new Date(Date.UTC(1899, 11, 30) + x * 86400000);
+    return (t.getUTCMonth() + 1) + '/' + t.getUTCDate(); };
+  return d(w0) + ' ~ ' + d(w1) + ' <span class="muted">· ' + idx.length + '주</span>';
 }
-const secSum = (a, idx) => idx.reduce((s, i) => s + ((a && a[i]) || 0), 0);
+/* 직전 같은 길이 기간 */
+function prevIdx() { const idx = secIdx(), k = idx.length, a = Math.max(0, idx[0] - k);
+  const o = []; for (let i = a; i < idx[0]; i++) o.push(i); return o; }
+/* 주차별 추이 꺾은선 — 고른 기간은 색을 깔아 구분한다 */
+function spark(arr, color) {
+  if (!arr || arr.length < 3) return '';
+  const n = arr.length, mx = Math.max.apply(null, arr.concat([1]));
+  const pts = arr.map((v, i) => (i / (n - 1) * 100).toFixed(1) + ',' + (24 - (v || 0) / mx * 21).toFixed(1)).join(' ');
+  const idx = secIdx(), x0 = (idx[0] / (n - 1) * 100).toFixed(1);
+  return '<svg class="spk" viewBox="0 0 100 26" preserveAspectRatio="none">' +
+    '<rect x="' + x0 + '" y="0" width="' + (100 - x0).toFixed(1) + '" height="26" fill="' + color + '" opacity=".10"/>' +
+    '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+}
+/* 직전 기간 대비 */
+function dlt(series) {
+  if (!series) return '';
+  const a = sSum(series, secIdx()), b = sSum(series, prevIdx());
+  if (!b) return '<span class="dq">—</span>';
+  const r = Math.round((a - b) / b * 100);
+  if (Math.abs(r) < 3) return '<span class="dq">그대로</span>';
+  return '<span class="' + (r > 0 ? 'dup' : 'ddn') + '">' + (r > 0 ? '▲' : '▼') + Math.abs(r) + '%</span>';
+}
+/* 비중 막대 한 줄 : 비중 크게 · 실수치 흐리게 · 오른쪽에 추이 */
+const barRow = (name, sub, val, top, extra, color, series) => {
+  const w = top ? Math.max(2, Math.round(val / top * 100)) : 0;
+  const c = color || '#6d28d9';
+  return `<div class="brow"><div class="blb">${name}${sub || extra ? `<span class="bsub">${sub || extra}</span>` : ''}</div>
+    <div class="bbar"><div class="bfill" style="width:${w}%;background:${c}"></div></div>
+    <div class="bpc">${w}%<span class="bnum">${nf(val)}</span></div>
+    <div class="bex">${series ? spark(series, c) + dlt(series) : ''}</div></div>`;
+};
+
 
 function vGaSec() {
-  const idx = secIdx();
-  const pages = [...new Set(Object.values(GSEC.pageOf))]
-    .filter(p => p !== '기타')
-    .sort((a, b) => {
-      const v = p => Object.keys(GSEC.cta).filter(k => GSEC.pageOf[k] === p)
-        .reduce((s, k) => s + secSum(GSEC.cta[k].c, idx), 0)
-        + Object.keys(GSEC.sec).filter(k => GSEC.pageOf[k] === p)
-        .reduce((s, k) => s + secSum(GSEC.sec[k].c, idx), 0);
-      return v(b) - v(a);
-    });
+  const idx = secIdx(), PG = GSEC.pg;
+  const pages = Object.keys(PG).filter(k => sSum(PG[k].pv, idx) > 50)
+    .sort((a, b) => sSum(PG[b].sub, idx) - sSum(PG[a].sub, idx));
   if (!pages.includes(GSEC_PAGE)) GSEC_PAGE = pages[0];
-
-  /* 이 페이지의 섹션·버튼 */
-  const secs = Object.keys(GSEC.sec).filter(k => GSEC.pageOf[k] === GSEC_PAGE)
-    .map(k => [k, secSum(GSEC.sec[k].c, idx), secSum(GSEC.sec[k].u, idx)])
-    .filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-  const ctas = Object.keys(GSEC.cta).filter(k => GSEC.pageOf[k] === GSEC_PAGE)
-    .map(k => [k, secSum(GSEC.cta[k].c, idx), secSum(GSEC.cta[k].u, idx)])
-    .filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-  const top = secs.length ? secs[0][1] : 0;
-
-  /* 그 자리에서 눌린 버튼 이름 */
-  const lblOf = loc => Object.keys(GSEC.lbl).filter(k => k.split('\u0001')[0] === loc)
-    .map(k => [k.split('\u0001')[1], secSum(GSEC.lbl[k], idx)])
-    .filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-
-  const wkLb = GSEC_WK === 4 ? '최근 4주' : GSEC_WK === 8 ? '최근 8주' : '최근 16주';
+  const e = PG[GSEC_PAGE] || { pv: [], cta: [], sub: [], uu: [] };
+  const pv = sSum(e.pv, idx), uu = sSum(e.uu, idx), cta = sSum(e.cta, idx), sub = sSum(e.sub, idx);
 
   document.getElementById('body').innerHTML = `
   ${gaSubBar()}
-  <div class="hint">📌 공홈 각 페이지 안에서 <b>어느 구간이 읽히고 어느 버튼이 눌리는지</b> 봅니다.
-    구간 기록은 지금 <b>스터디카페 페이지에만</b> 심겨 있고, 버튼 기록은 모든 페이지에 있습니다.</div>
-
-  <div class="seg">${[['study-cafe'],['pingpong'],['golf'],['qr-pass'],['barrier-free'],['pricing-replace'],['space'],['공통']]
-    .filter(([p]) => pages.includes(p)).map(([p]) =>
-    `<button class="${GSEC_PAGE===p?'on':''}" onclick="setSecPage('${p}')">${pageKo(p)}</button>`).join('')}</div>
-  <div class="seg" style="margin-left:8px">${[[4,'최근 4주'],[8,'최근 8주'],[16,'최근 16주']].map(([v,t]) =>
+  <div class="hint">📌 <b>${secLabel()}</b> · 공홈에서 사람들이 어디를 보고 무엇을 눌렀는지입니다.
+    큰 숫자가 비중, 옆의 흐린 숫자가 실제 횟수입니다.</div>
+  <div class="seg">${[[4,'최근 4주'],[8,'최근 8주'],[16,'최근 16주']].map(([v,t]) =>
     `<button class="${GSEC_WK===v?'on':''}" onclick="setSecWk(${v})">${t}</button>`).join('')}</div>
 
-  <div class="card"><h3>${pageKo(GSEC_PAGE)} — 어디까지 읽히나</h3>
-    <div class="note">${wkLb} · 그 구간이 화면에 들어온 횟수 · <b>색이 진할수록 많이 본 구간</b></div>
-    ${secs.length ? '<div class="heat">' + secs.map(([k, c, u]) => {
-      const w = Math.max(3, Math.round(c / top * 100));
-      const a = 0.15 + 0.75 * (c / top);
-      return `<div class="hrow"><div class="hlb">${secKo(k)}<span class="raw2">${k}</span></div>
-        <div class="hbar"><div class="hfill" style="width:${w}%;background:rgba(109,40,217,${a.toFixed(2)})"></div>
-        <b>${nf(c)}</b></div>
-        <div class="hsub">${nf(u)}명 · 첫 화면의 ${Math.round(c / top * 100)}%</div></div>`;
-    }).join('') + '</div>'
-    : '<div class="note">이 페이지는 아직 구간 기록을 보내지 않습니다. 버튼 기록만 아래에서 보세요.</div>'}
+  ${commonCard(idx)}
+
+  <div class="card" style="padding-bottom:6px"><h3>페이지별로 보기</h3>
+    <div class="note">상담이 많이 나온 순</div>
+    <div class="seg" style="margin-top:8px">${pages.slice(0, 10).map(p =>
+      `<button class="${GSEC_PAGE===p?'on':''}" onclick="setSecPage('${p}')">${pko(p)}</button>`).join('')}</div>
   </div>
 
-  <div class="card"><h3>${pageKo(GSEC_PAGE)} — 어느 자리의 버튼을 누르나</h3>
-    <div class="note">${wkLb} · 자리별 클릭 수와 그 자리에서 눌린 버튼</div>
-    ${ctas.length ? `<div class="tblwrap"><table><thead><tr><th>자리</th><th>클릭</th><th>사람</th><th>무슨 버튼</th></tr></thead><tbody>
-      ${ctas.map(([k, c, u]) => `<tr><td>${secKo(k)}<span class="raw2">${k}</span></td>
-        <td><b>${nf(c)}</b></td><td>${nf(u)}</td>
-        <td style="text-align:left">${lblOf(k).slice(0, 3).map(x => x[0] + ' <span class="muted">' + nf(x[1]) + '</span>').join(' · ') || '<span class="muted">—</span>'}</td></tr>`).join('')}
-      </tbody></table></div>` : '<div class="note">클릭 기록이 없습니다.</div>'}
+  <div class="kpis">
+    <div class="kpi"><div class="lb">${pko(GSEC_PAGE)} 방문</div><div class="v">${nf(uu)}<span class="unit">명</span></div>
+      <div class="d">페이지 열린 횟수 ${nf(pv)}</div></div>
+    <div class="kpi"><div class="lb">버튼 누름</div><div class="v">${nf(cta)}<span class="unit">번</span></div>
+      <div class="d">방문 100명당 ${uu ? (cta / uu * 100).toFixed(0) : 0}번</div></div>
+    <div class="kpi"><div class="lb">상담 신청</div><div class="v" style="color:#6d28d9">${nf(sub)}<span class="unit">건</span></div>
+      <div class="d">방문 100명당 ${uu ? (sub / uu * 100).toFixed(1) : 0}건</div></div>
+    <div class="kpi"><div class="lb">버튼 누른 뒤 신청까지</div><div class="v">${cta ? Math.round(sub / cta * 100) : 0}<span class="unit">%</span></div>
+      <div class="d">누른 ${nf(cta)}번 중 ${nf(sub)}건</div></div>
   </div>
 
-  <div class="grid2">
-    <div class="card"><h3>상담 폼은 어디서 들어오나</h3>
-      <div class="note">${wkLb} · 폼 제출을 한 사람의 유입 출처</div>
-      <div class="tblwrap">${utmTable('cta_submit', idx)}</div></div>
-    <div class="card"><h3>폼 종류별 제출</h3>
-      <div class="note">${wkLb} · 타입폼 구분</div>
-      <div class="tblwrap">${formTable(idx)}</div></div>
-  </div>
-
-  ${stepCard(idx, wkLb)}`;
+  ${readCard(idx)}
+  ${btnCard(idx)}
+  ${metaCard(idx)}`;
 }
 
-function utmTable(ev, idx) {
-  const rows = Object.keys(GSEC.utm).filter(k => k.split('\u0001')[0] === ev)
-    .map(k => [k.split('\u0001')[1], secSum(GSEC.utm[k], idx)])
-    .filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-  if (!rows.length) return '<div class="note">기록이 없습니다.</div>';
+/* 모든 페이지 공통 — 맨 위 */
+function commonCard(idx) {
+  const rows = Object.keys(GSEC.cta).filter(k => GSEC.locPage[k] === '공통')
+    .map(k => [k, sSum(GSEC.cta[k].c, idx)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   const tot = rows.reduce((s, x) => s + x[1], 0);
-  return '<table><thead><tr><th>어디서</th><th>건수</th><th>비중</th></tr></thead><tbody>' +
-    rows.slice(0, 12).map(x => '<tr><td style="text-align:left">' + x[0] + '</td><td><b>' + nf(x[1]) +
-      '</b></td><td>' + Math.round(x[1] / tot * 100) + '%</td></tr>').join('') + '</tbody></table>';
+  const lblOf = loc => Object.keys(GSEC.lbl).filter(k => k.split('\u0001')[0] === loc)
+    .map(k => [k.split('\u0001')[1], sSum(GSEC.lbl[k], idx)]).filter(x => x[1])
+    .sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]).join(' · ');
+  const way = GSEC.way, wk = ['광고', '검색·블로그', '직접', '기타'];
+  const wt = wk.reduce((s, k) => s + sSum(way[k], idx), 0);
+  return `<div class="card"><h3>어느 페이지에나 있는 버튼</h3>
+    <div class="note">팝업·상단 메뉴·떠 있는 버튼처럼 모든 페이지에 똑같이 붙은 것들</div>
+    <div class="bars">${rows.slice(0, 6).map(([k, v]) =>
+      barRow(sko(k), '', v, tot, lblOf(k) || '', '#8b5cf6', GSEC.cta[k].c)).join('')}</div>
+    <div class="splitline"></div>
+    <h3 style="margin-top:12px">상담 신청한 사람은 어떻게 들어왔나</h3>
+    <div class="note">내부 테스트 접속은 뺐습니다</div>
+    <div class="bars">${wk.map(k => { const v = sSum(way[k], idx);
+      return v ? barRow(k, '', v, wt, '', k === '광고' ? '#3b82f6' : k === '검색·블로그' ? '#12b76a' : '#94a3b8', way[k]) : ''; }).join('')}</div>
+  </div>`;
 }
-function formTable(idx) {
-  const rows = Object.keys(GSEC.form).map(k => [k, secSum(GSEC.form[k].c, idx), secSum(GSEC.form[k].u, idx)])
-    .filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-  if (!rows.length) return '<div class="note">기록이 없습니다.</div>';
-  return '<table><thead><tr><th>폼</th><th>제출</th><th>사람</th></tr></thead><tbody>' +
-    rows.map(x => '<tr><td style="text-align:left">' + x[0] + '</td><td><b>' + nf(x[1]) + '</b></td>' +
-      '<td>' + nf(x[2]) + '</td></tr>').join('') + '</tbody></table>';
+
+/* 어디까지 읽나 */
+function readCard(idx) {
+  const ord = GSEC.order[GSEC_PAGE];
+  const mine = Object.keys(GSEC.sec).filter(k => GSEC.locPage[k] === GSEC_PAGE);
+  if (!mine.length) return `<div class="card"><h3>${pko(GSEC_PAGE)} — 어디까지 읽나</h3>
+    <div class="note">이 페이지는 아직 구간 기록을 보내지 않습니다.
+      지금은 <b>스터디카페 페이지만</b> 구간별로 볼 수 있습니다.</div></div>`;
+  /* 공홈에서 잰 순서대로. 못 찾은 건 뒤에 */
+  const seq = ord ? ord.map(o => o.loc).filter(l => mine.includes(l)) : [];
+  const rest = mine.filter(l => !seq.includes(l)).sort((a, b) => sSum(GSEC.sec[b].c, idx) - sSum(GSEC.sec[a].c, idx));
+  const list = [...seq, ...rest];
+  const top = Math.max(...list.map(l => sSum(GSEC.sec[l].u, idx)));
+  return `<div class="card"><h3>${pko(GSEC_PAGE)} — 어디까지 읽나</h3>
+    <div class="note">페이지 위에서 아래 순서 · 첫 화면을 본 사람을 100으로 놓고 비교 · <b>색이 진할수록 많이 본 구간</b></div>
+    <div class="bars">${list.map((l, i) => { const u = sSum(GSEC.sec[l].u, idx);
+      const w = top ? Math.round(u / top * 100) : 0;
+      const a = (0.12 + 0.78 * (u / top)).toFixed(2);
+      return `<div class="brow"><div class="blb"><span class="bno">${i + 1}</span>${sko(l)}</div>
+        <div class="bbar"><div class="bfill" style="width:${Math.max(2, w)}%;background:rgba(109,40,217,${a})"></div></div>
+        <div class="bpc">${w}%<span class="bnum">${nf(u)}명</span></div>
+        <div class="bex">${spark(GSEC.sec[l].u, '#6d28d9') + dlt(GSEC.sec[l].u)}</div></div>`; }).join('')}</div>
+    <div class="note" style="margin-top:8px">${(() => {
+      const f = sSum(GSEC.sec[list[0]].u, idx), s = list[1] ? sSum(GSEC.sec[list[1]].u, idx) : 0;
+      return f ? `첫 화면을 본 <b>${nf(f)}명</b> 중 다음 구간까지 내려간 사람은 <b>${Math.round(s / f * 100)}%</b>입니다.` : ''; })()}</div>
+  </div>`;
 }
-function stepCard(idx, wkLb) {
+
+/* 어느 버튼이 눌리나 */
+function btnCard(idx) {
+  const rows = Object.keys(GSEC.cta).filter(k => GSEC.locPage[k] === GSEC_PAGE)
+    .map(k => [k, sSum(GSEC.cta[k].c, idx)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  if (!rows.length) return '';
+  const tot = rows.reduce((s, x) => s + x[1], 0);
+  const lblOf = loc => Object.keys(GSEC.lbl).filter(k => k.split('\u0001')[0] === loc)
+    .map(k => [k.split('\u0001')[1], sSum(GSEC.lbl[k], idx)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  return `<div class="card"><h3>${pko(GSEC_PAGE)} — 어느 버튼이 눌리나</h3>
+    <div class="note">이 페이지에만 있는 버튼 · 오른쪽은 실제로 눌린 버튼 이름</div>
+    <div class="bars">${rows.slice(0, 8).map(([k, v]) =>
+      barRow(sko(k), '', v, tot,
+        lblOf(k).slice(0, 3).map(x => x[0] + ' <span class="bnum2">' + nf(x[1]) + '</span>').join(' · ') || '—',
+        '#3b82f6', GSEC.cta[k].c)).join('')}</div></div>`;
+}
+
+/* 메타버스 — 업종별 */
+function metaCard(idx) {
   const sp = GSEC_PAGE === 'pingpong' ? 'pingpong' : GSEC_PAGE === 'study-cafe' ? 'studycafe' : null;
   if (!sp) return '';
   const rows = Object.keys(GSEC.step).filter(k => k.split('\u0001')[0] === sp)
-    .map(k => [k.split('\u0001')[1], secSum(GSEC.step[k].c, idx), secSum(GSEC.step[k].u, idx)])
-    .filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-  if (!rows.length) return '';
-  const STKO = { enter:'입장', seat_open:'좌석 열기', pay:'결제', room_door:'룸 문',
-    screen_auto_up:'화면 자동 올림', leave_app:'앱으로 나감', leave_qr:'QR로 나감' };
-  const mx = rows[0][1];
-  return `<div class="card"><h3>메타버스 체험 — 어느 단계까지 가나</h3>
-    <div class="note">${wkLb} · ${pageKo(GSEC_PAGE)} 체험 · 단계별 횟수</div>
-    <div class="heat">${rows.map(([k, c, u]) => {
-      const w = Math.max(4, Math.round(c / mx * 100));
-      return `<div class="hrow"><div class="hlb">${STKO[k] || k}<span class="raw2">${k}</span></div>
-        <div class="hbar"><div class="hfill" style="width:${w}%;background:rgba(16,185,129,${(0.2 + 0.7 * c / mx).toFixed(2)})"></div>
-        <b>${nf(c)}</b></div><div class="hsub">${nf(u)}명</div></div>`;
-    }).join('')}</div></div>`;
+    .map(k => [k.split('\u0001')[1], sSum(GSEC.step[k].u, idx)]).filter(x => x[1]);
+  const ent = GSEC.enter[sp] ? sSum(GSEC.enter[sp].u, idx) : 0;
+  if (!rows.length && !ent) return '';
+  const SEQ = ['enter', 'seat_open', 'room_door', 'screen_auto_up', 'pay', 'leave_app', 'leave_qr'];
+  rows.sort((a, b) => SEQ.indexOf(a[0]) - SEQ.indexOf(b[0]));
+  const top = Math.max(ent, ...rows.map(x => x[1]));
+  return `<div class="card"><h3>${pko(GSEC_PAGE)} 메타버스 체험 — 어디까지 해보나</h3>
+    <div class="note">체험에 들어온 사람을 100으로 놓고 · 실제 체험 순서대로</div>
+    <div class="bars">${
+      (ent ? barRow('체험 시작', '', ent, top, '', '#10b981', GSEC.enter[sp].u) : '') +
+      rows.map(([k, v]) => barRow(STKO[k] || k, '', v, top, '', '#10b981', (GSEC.step[sp+''+k]||{}).u)).join('')}</div></div>`;
 }
 
 /* ── GASEC END ── */
+
+/* ── 퍼널 : 광고 노출부터 계약까지 한 줄로 ──────────────────
+   월 단위로 본다. 계약이 월 단위로만 집계되기 때문이다.
+   깔때기 너비는 눈으로 견주라고 완만하게 눌러 그린 것이고, 진짜 숫자는 막대 안에 쓴다. */
+let FN_N = 6;                                   /* 몇 개월을 합쳐 볼지 */
+function setFnN(n) { FN_N = n; vFunnel(); }
+
+const fnMonths = () => Object.keys(MON).filter(m => MON[m]).sort();
+function fnPick(n) { const all = fnMonths(); return all.slice(Math.max(0, all.length - n)); }
+const fnSum = (ms, f) => ms.reduce((s, m) => s + (f(MON[m] || {}, CT[m] || {}) || 0), 0);
+const fnSeries = f => fnMonths().map(m => f(MON[m] || {}, CT[m] || {}) || 0);
+const fnLabel = ms => { const t = x => x.slice(2).replace('-', '.');
+  return ms.length === 1 ? t(ms[0]) : t(ms[0]) + ' ~ ' + t(ms[ms.length - 1]); };
+
+/* 단계 — 위에서 아래로 */
+const FN_STEPS = [
+  { k:'imp', nm:'광고 노출',  un:'회', c:'#c4b5fd', f:o => (o.ad || {}).imp,
+    note:'네이버·구글·당근에 우리 광고가 보인 횟수' },
+  { k:'clk', nm:'광고 클릭',  un:'번', c:'#a78bfa', f:o => (o.ad || {}).clk,
+    note:'그중 눌러서 들어온 횟수' },
+  { k:'pv',  nm:'공홈 방문',  un:'명', c:'#8b5cf6', f:o => (o.ga || {}).pv,
+    note:'광고 말고 검색·블로그로 온 사람도 함께 센 수' },
+  { k:'tot', nm:'상담 신청',  un:'건', c:'#7c3aed', f:o => o.tot,
+    note:'홈페이지에서 폼을 넣은 사람 · 중복과 테스트는 뺀 수' },
+  { k:'ha',  nm:'상담희망',   un:'건', c:'#6d28d9', f:o => o.ha,
+    note:'그중 상담을 받겠다고 한 건' },
+  { k:'o7',  nm:'0.7↑ 가망',  un:'건', c:'#5b21b6', f:o => o.o7,
+    note:'영업이 가망으로 본 건' },
+  { k:'ct',  nm:'계약',       un:'건', c:'#4c1d95', f:(o, c) => c.n,
+    note:'계약서를 쓴 수' }
+];
+
+/* 단계 사이를 쉬운 말로 */
+function fnGap(prev, cur, pk, ck) {
+  if (!prev || !cur) return '';
+  if (pk === 'imp') return `1만 번 보여주면 <b>${(cur / prev * 10000).toFixed(0)}번</b> 눌립니다`;
+  if (pk === 'clk') { const r = Math.round(cur / prev * 100);
+    return `클릭보다 방문이 <b>${r >= 100 ? (r - 100) + '% 많습니다' : (100 - r) + '% 적습니다'}</b>` +
+      ` <span class="muted">(검색·블로그로 온 사람이 더해지고, 클릭 중 일부는 열리기 전에 나갑니다)</span>`; }
+  if (pk === 'pv') return `100명이 오면 <b>${(cur / prev * 100).toFixed(1)}명</b>이 상담을 신청합니다`;
+  if (ck === 'ct') return `가망 대비 <b>${Math.round(cur / prev * 100)}%</b>` +
+    ` <span class="muted">(계약은 보통 한두 달 뒤에 나와, 같은 달끼리의 비교는 아닙니다)</span>`;
+  return `앞 단계의 <b>${Math.round(cur / prev * 100)}%</b>가 넘어옵니다`;
+}
+
+/* 월별 꺾은선 — 고른 구간에 색을 깐다 */
+function fnSpark(arr, color, n) {
+  if (!arr || arr.length < 3) return '';
+  const len = arr.length, mx = Math.max.apply(null, arr.concat([1]));
+  const pts = arr.map((v, i) => (i / (len - 1) * 100).toFixed(1) + ',' + (24 - (v || 0) / mx * 21).toFixed(1)).join(' ');
+  const x0 = ((len - n) / (len - 1) * 100).toFixed(1);
+  return `<svg class="spk" viewBox="0 0 100 26" preserveAspectRatio="none">
+    <rect x="${x0}" y="0" width="${(100 - x0).toFixed(1)}" height="26" fill="${color}" opacity=".12"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6"
+      vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+function fnDlt(ms, f) {
+  const all = fnMonths(), i0 = all.length - ms.length;
+  const prev = all.slice(Math.max(0, i0 - ms.length), i0);
+  if (!prev.length) return '';
+  const a = fnSum(ms, f), b = fnSum(prev, f);
+  if (!b) return '<span class="dq">—</span>';
+  const r = Math.round((a - b) / b * 100);
+  if (Math.abs(r) < 3) return '<span class="dq">그대로</span>';
+  return `<span class="${r > 0 ? 'dup' : 'ddn'}">${r > 0 ? '▲' : '▼'}${Math.abs(r)}%</span>`;
+}
+
+function vFunnel() {
+  const ms = fnPick(FN_N), all = fnMonths();
+  const V = FN_STEPS.map(s => ({ k:s.k, nm:s.nm, un:s.un, c:s.c, f:s.f, note:s.note, v:fnSum(ms, s.f) }));
+  const top = V[0].v || 1;
+  const amt = fnSum(ms, (o, c) => c.amt), cost = fnSum(ms, o => (o.ad || {}).cost);
+  const lastM = ms[ms.length - 1], ctLast = (CT[lastM] || {}).n || 0;
+  const cols = fnPick(Math.max(FN_N, 6));
+
+  const row = (s, i) => {
+    const w = s.v ? Math.max(7, Math.round(Math.pow(s.v / top, 0.19) * 100)) : 7;
+    return `${i ? `<div class="fnar"><div class="fnart"><span class="fnard">↓</span>${fnGap(V[i-1].v, s.v, V[i-1].k, s.k)}</div></div>` : ''}
+      <div class="fnrow">
+        <div class="fnlb">${s.nm}<span class="fnsub">${s.note}</span></div>
+        <div class="fnwrap"><div class="fnseg" style="width:${w}%;background:${s.c}">
+          <b>${nf(s.v)}</b><span>${s.un}</span></div></div>
+        <div class="fnsp">${fnSpark(fnSeries(s.f), s.c, ms.length)}${fnDlt(ms, s.f)}</div>
+      </div>`;
+  };
+  const tb = f => cols.map(m => fnSum([m], f));
+
+  document.getElementById('body').innerHTML = `
+  <div class="hint">🔻 <b>광고가 보인 순간부터 계약까지</b>, 사람이 줄어드는 길을 위에서 아래로 따라갑니다.
+    막대 폭은 눈으로 견주라고 완만하게 눌러 그린 것이라 실제 비율이 아니고, 진짜 숫자는 막대 안에 있습니다.
+    오른쪽 꺾은선은 <b>${all[0].slice(2).replace('-', '년 ')}월부터 지금까지</b>의 월별 흐름이고,
+    색이 깔린 구간이 지금 고른 기간입니다.</div>
+
+  <div class="seg" style="margin-bottom:12px">
+    ${[[1,'이번 달'],[3,'최근 3개월'],[6,'최근 6개월'],[12,'최근 12개월']].map(([n, lb]) =>
+      `<button class="${FN_N === n ? 'on' : ''}" onclick="setFnN(${n})">${lb}</button>`).join('')}
+    <span class="muted" style="margin-left:10px;font-size:12px">${fnLabel(ms)} · ${ms.length}개월</span>
+  </div>
+
+  <div class="card">
+    <h3>전체 퍼널</h3>
+    <div class="note">기간을 바꾸면 모든 단계가 같이 바뀝니다</div>
+    <div class="fn">${V.map(row).join('')}</div>
+    <div class="fnend">
+      <div><span>계약 금액</span><b>${nf(Math.round(amt / 10000))}<small>만원</small></b></div>
+      <div><span>계약 1건당 광고비</span><b>${V[6].v ? nf(Math.round(cost / V[6].v / 10000)) : '—'}<small>만원</small></b></div>
+      <div><span>상담 1건당 광고비</span><b>${V[3].v ? nf(Math.round(cost / V[3].v)) : '—'}<small>원</small></b></div>
+      <div><span>광고 100만 번 보여주면</span><b>${V[0].v ? (V[6].v / V[0].v * 1000000).toFixed(1) : '—'}<small>건 계약</small></b></div>
+    </div>
+    ${ctLast < 12 ? `<div class="note" style="margin-top:10px;color:#b45309">⚠ ${lastM.slice(2).replace('-', '.')}월 계약은 ${ctLast}건으로, 아직 다 올라오지 않았을 수 있습니다. 달이 끝나고 다시 보세요.</div>` : ''}
+  </div>
+
+  <div class="card">
+    <h3>월별로 늘어놓고 보기</h3>
+    <div class="note">어느 달에 어디가 막혔는지 가로로 따라가며 봅니다 · 색이 진할수록 그 줄에서 큰 달</div>
+    <table class="fntb"><thead><tr><th>단계</th>${cols.map(m =>
+      `<th${ms.indexOf(m) >= 0 ? ' class="on"' : ''}>${m.slice(2).replace('-', '.')}</th>`).join('')}</tr></thead>
+      <tbody>${FN_STEPS.map(s => { const c = tb(s.f), mx = Math.max.apply(null, c.concat([1]));
+        return `<tr><td class="nm">${s.nm}</td>${c.map(v =>
+          `<td style="background:rgba(109,40,217,${(0.08 + 0.6 * (v / mx)).toFixed(2)})">${nf(v)}</td>`).join('')}</tr>`;
+      }).join('')}
+      <tr class="rt"><td class="nm">방문 100명당 상담</td>${cols.map(m => { const o = MON[m] || {}, g = o.ga || {};
+        return `<td>${g.pv ? (o.tot / g.pv * 100).toFixed(1) + '명' : '—'}</td>`; }).join('')}</tr>
+      <tr class="rt"><td class="nm">상담 중 0.7↑ 비율</td>${cols.map(m => { const o = MON[m] || {};
+        return `<td>${o.tot ? Math.round(o.o7 / o.tot * 100) + '%' : '—'}</td>`; }).join('')}</tr>
+      <tr class="rt"><td class="nm">상담 1건당 광고비</td>${cols.map(m => { const o = MON[m] || {}, a = o.ad || {};
+        return `<td>${o.tot && a.cost ? nf(Math.round(a.cost / o.tot)) + '원' : '—'}</td>`; }).join('')}</tr>
+      </tbody></table>
+  </div>
+
+  <div class="card">
+    <h3>아직 못 넣은 것</h3>
+    <div class="note" style="line-height:1.9">
+      <b>검색량</b> — "무인탁구장" 같은 말을 사람들이 네이버에서 한 달에 몇 번 찾는지는 지금 어디에서도 받아오지 않습니다.
+      네이버 검색광고에서 키워드 월간 조회수를 받아 시트에 붙이면 맨 윗칸이 채워집니다.<br>
+      <b>계약까지 걸린 시간</b> — 어느 상담이 언제 계약으로 바뀌었는지가 날짜로 안 남아 있습니다.
+      그래서 지금은 같은 달끼리만 견줍니다. 계약 시트에 "최초 상담일"이 생기면 진짜 전환율을 뽑을 수 있습니다.
+    </div>
+  </div>`;
+}
+/* ── FUNNEL END ── */
 
 /* ── 3. 공홈 GA ── */
 let GA_PAGE = null;
