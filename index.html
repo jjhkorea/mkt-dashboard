@@ -149,8 +149,8 @@ canvas{max-height:100%}
 .fnlb{font-size:13px;font-weight:700;min-width:0}
 .fnsub{display:block;font-size:10px;color:#aab0bf;font-weight:400;line-height:1.35;margin-top:2px}
 .fnwrap{display:flex;justify-content:center}
-.fnseg{height:44px;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:4px;
-  color:#fff;min-width:64px;transition:width .25s}
+.fnseg{height:44px;border-radius:7px;display:flex;overflow:hidden;min-width:64px;transition:width .25s}
+.fnp{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;min-width:0}
 .fnseg b{font-size:19px;font-weight:800;letter-spacing:-.6px}
 .fnseg span{font-size:11px;opacity:.85;font-weight:600}
 .fnsp{display:flex;align-items:center;gap:7px;min-width:0}
@@ -162,14 +162,6 @@ canvas{max-height:100%}
 .fnend span{display:block;font-size:11px;color:var(--dim);margin-bottom:3px}
 .fnend b{font-size:21px;font-weight:800;letter-spacing:-.8px;color:#4c1d95}
 .fnend small{font-size:11px;font-weight:600;color:var(--dim);margin-left:2px}
-.fntb{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
-.fntb th{background:#f7f8fb;padding:7px 6px;font-weight:600;color:var(--dim);border-bottom:1px solid var(--line);text-align:center}
-.fntb th.on{background:#ede9fe;color:#5b21b6}
-.fntb th:first-child{text-align:left;width:140px}
-.fntb td{padding:7px 6px;text-align:center;border-bottom:1px solid #f1f2f6;font-variant-numeric:tabular-nums}
-.fntb td.nm{text-align:left;font-weight:600;background:#fff}
-.fntb tr.rt td{background:#fafbfd;color:#6b7280;font-size:11.5px}
-.fntb tr.rt td.nm{color:#374151}
 @media(max-width:1100px){.fnrow,.fnar{grid-template-columns:120px 1fr}.fnsp{display:none}
   .fnend{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -387,11 +379,11 @@ function render(){
         <br><span class="muted">상담인입은 다 들어와 있습니다. 광고·GA를 채운 뒤 다시 뽑아야 CPA·전환율을 쓸 수 있습니다.</span></div>`;
     })()}
     <div class="tabs">
-      ${[['day','주간 요약'],['funnel','퍼널'],['all','전체'],['consult','상담인입'],['ad','광고'],['ga','공홈 GA']]
+      ${[['day','주간 요약'],['all','전체'],['consult','상담인입'],['ad','광고'],['ga','공홈 GA']]
         .map(([k,v]) => `<button class="${TAB===k?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}
     </div>
     <div id="body"></div>`;
-  ({consult:vConsult, ad:vAd, ga:vGa, day:vDay, all:vAll, funnel:vFunnel})[TAB]();
+  ({consult:vConsult, ad:vAd, ga:vGa, day:vDay, all:vAll})[TAB]();
 }
 function go(t){ TAB = t; render(); window.scrollTo(0, 0); }
 
@@ -1559,50 +1551,55 @@ function metaCard(idx) {
 /* ── GASEC END ── */
 
 /* ── 퍼널 : 광고 노출부터 계약까지 한 줄로 ──────────────────
-   월 단위로 본다. 계약이 월 단위로만 집계되기 때문이다.
-   깔때기 너비는 눈으로 견주라고 완만하게 눌러 그린 것이고, 진짜 숫자는 막대 안에 쓴다. */
-let FN_N = 6;                                   /* 몇 개월을 합쳐 볼지 */
+   월 단위로 본다 (계약이 월별로만 잡혀서).
+   막대 폭은 눈으로 견주라고 완만하게 눌러 그린 것이고, 진짜 숫자는 막대 안에 쓴다.
+   광고로 들어온 몫은 보라, 광고 아닌 몫은 회색. 나눌 수 없는 단계는 한 가지 색으로 둔다. */
+let FN_N = 6;
 function setFnN(n) { FN_N = n; vFunnel(); }
 
 const fnMonths = () => Object.keys(MON).filter(m => MON[m]).sort();
 function fnPick(n) { const all = fnMonths(); return all.slice(Math.max(0, all.length - n)); }
 const fnSum = (ms, f) => ms.reduce((s, m) => s + (f(MON[m] || {}, CT[m] || {}) || 0), 0);
 const fnSeries = f => fnMonths().map(m => f(MON[m] || {}, CT[m] || {}) || 0);
-const fnLabel = ms => { const t = x => x.slice(2).replace('-', '.');
-  return ms.length === 1 ? t(ms[0]) : t(ms[0]) + ' ~ ' + t(ms[ms.length - 1]); };
+const fnM = x => x.slice(2).replace('-', '.');
+const fnLabel = ms => ms.length === 1 ? fnM(ms[0]) : fnM(ms[0]) + ' ~ ' + fnM(ms[ms.length - 1]);
 
-/* 단계 — 위에서 아래로 */
+/* 상담은 채널이 남아 있어 광고와 그 밖을 가를 수 있다 */
+const fnAd  = o => AD_CH.reduce((s, c) => s + ((o.ch || {})[c] || 0), 0);
+const fnNat = o => (o.tot || 0) - fnAd(o);
+
+const PURPLE = '#7c3aed', GRAY = '#b9c0cf';
+
+/* 단계 — 위에서 아래로.  split 이 있으면 보라/회색 두 토막으로 쪼갠다 */
 const FN_STEPS = [
   { k:'imp', nm:'광고 노출',  un:'회', c:'#c4b5fd', f:o => (o.ad || {}).imp,
     note:'네이버·구글·당근에 우리 광고가 보인 횟수' },
   { k:'clk', nm:'광고 클릭',  un:'번', c:'#a78bfa', f:o => (o.ad || {}).clk,
     note:'그중 눌러서 들어온 횟수' },
-  { k:'pv',  nm:'공홈 방문',  un:'명', c:'#8b5cf6', f:o => (o.ga || {}).pv,
-    note:'광고 말고 검색·블로그로 온 사람도 함께 센 수' },
-  { k:'tot', nm:'상담 신청',  un:'건', c:'#7c3aed', f:o => o.tot,
-    note:'홈페이지에서 폼을 넣은 사람 · 중복과 테스트는 뺀 수' },
-  { k:'ha',  nm:'상담희망',   un:'건', c:'#6d28d9', f:o => o.ha,
+  { k:'pv',  nm:'공홈 방문',  un:'명', c:'#9ca8bd', f:o => (o.ga || {}).pv,
+    note:'광고로 온 사람과 그냥 찾아온 사람이 섞여 있습니다' },
+  { k:'tot', nm:'상담 신청',  un:'건', c:PURPLE, f:o => o.tot, split:[fnAd, fnNat],
+    note:'폼을 넣은 사람 · 중복과 테스트는 뺀 수' },
+  { k:'ha',  nm:'상담희망',   un:'건', c:PURPLE, f:o => o.ha,
     note:'그중 상담을 받겠다고 한 건' },
-  { k:'o7',  nm:'0.7↑ 가망',  un:'건', c:'#5b21b6', f:o => o.o7,
+  { k:'o7',  nm:'0.7↑ 가망',  un:'건', c:PURPLE, f:o => o.o7,
     note:'영업이 가망으로 본 건' },
   { k:'ct',  nm:'계약',       un:'건', c:'#4c1d95', f:(o, c) => c.n,
     note:'계약서를 쓴 수' }
 ];
 
-/* 단계 사이를 쉬운 말로 */
 function fnGap(prev, cur, pk, ck) {
   if (!prev || !cur) return '';
   if (pk === 'imp') return `1만 번 보여주면 <b>${(cur / prev * 10000).toFixed(0)}번</b> 눌립니다`;
   if (pk === 'clk') { const r = Math.round(cur / prev * 100);
     return `클릭보다 방문이 <b>${r >= 100 ? (r - 100) + '% 많습니다' : (100 - r) + '% 적습니다'}</b>` +
-      ` <span class="muted">(검색·블로그로 온 사람이 더해지고, 클릭 중 일부는 열리기 전에 나갑니다)</span>`; }
+      ` <span class="muted">(그냥 찾아온 사람이 더해지고, 클릭 중 일부는 열리기 전에 나갑니다)</span>`; }
   if (pk === 'pv') return `100명이 오면 <b>${(cur / prev * 100).toFixed(1)}명</b>이 상담을 신청합니다`;
   if (ck === 'ct') return `가망 대비 <b>${Math.round(cur / prev * 100)}%</b>` +
     ` <span class="muted">(계약은 보통 한두 달 뒤에 나와, 같은 달끼리의 비교는 아닙니다)</span>`;
   return `앞 단계의 <b>${Math.round(cur / prev * 100)}%</b>가 넘어옵니다`;
 }
 
-/* 월별 꺾은선 — 고른 구간에 색을 깐다 */
 function fnSpark(arr, color, n) {
   if (!arr || arr.length < 3) return '';
   const len = arr.length, mx = Math.max.apply(null, arr.concat([1]));
@@ -1626,29 +1623,48 @@ function fnDlt(ms, f) {
 
 function vFunnel() {
   const ms = fnPick(FN_N), all = fnMonths();
-  const V = FN_STEPS.map(s => ({ k:s.k, nm:s.nm, un:s.un, c:s.c, f:s.f, note:s.note, v:fnSum(ms, s.f) }));
+  const V = FN_STEPS.map(s => ({ ...s, v: fnSum(ms, s.f) }));
   const top = V[0].v || 1;
   const amt = fnSum(ms, (o, c) => c.amt), cost = fnSum(ms, o => (o.ad || {}).cost);
   const lastM = ms[ms.length - 1], ctLast = (CT[lastM] || {}).n || 0;
   const cols = fnPick(Math.max(FN_N, 6));
+  const adCv = fnSum(ms, fnAd), natCv = fnSum(ms, fnNat);
 
   const row = (s, i) => {
     const w = s.v ? Math.max(7, Math.round(Math.pow(s.v / top, 0.19) * 100)) : 7;
+    let inner;
+    if (s.split && s.v) {
+      const a = fnSum(ms, s.split[0]), b = fnSum(ms, s.split[1]);
+      inner = `<div class="fnseg" style="width:${w}%">
+        <div class="fnp" style="flex:${a};background:${PURPLE}">${a / s.v > .25 ? `<b>${nf(a)}</b>` : ''}</div>
+        <div class="fnp" style="flex:${b};background:${GRAY}">${b / s.v > .25 ? `<b>${nf(b)}</b>` : ''}</div>
+      </div>`;
+    } else {
+      inner = `<div class="fnseg" style="width:${w}%"><div class="fnp" style="flex:1;background:${s.c}">
+        <b>${nf(s.v)}</b><span>${s.un}</span></div></div>`;
+    }
     return `${i ? `<div class="fnar"><div class="fnart"><span class="fnard">↓</span>${fnGap(V[i-1].v, s.v, V[i-1].k, s.k)}</div></div>` : ''}
       <div class="fnrow">
         <div class="fnlb">${s.nm}<span class="fnsub">${s.note}</span></div>
-        <div class="fnwrap"><div class="fnseg" style="width:${w}%;background:${s.c}">
-          <b>${nf(s.v)}</b><span>${s.un}</span></div></div>
+        <div class="fnwrap">${inner}</div>
         <div class="fnsp">${fnSpark(fnSeries(s.f), s.c, ms.length)}${fnDlt(ms, s.f)}</div>
       </div>`;
   };
-  const tb = f => cols.map(m => fnSum([m], f));
+
+  /* 월별 표 — 색칠하지 않고 숫자만. 지난 달은 회색, 마지막 달만 진하게 */
+  const tr = (nm, vals, fmt, cls) => {
+    const f = fmt || (v => v == null ? '—' : nf(v));
+    return `<tr${cls ? ` class="${cls}"` : ''}><td>${nm}</td>${vals.map((v, i) =>
+      `<td>${i === vals.length - 1 ? `<b>${f(v)}</b>` : `<span class="old2">${f(v)}</span>`}</td>`).join('')}</tr>`;
+  };
+  const by = f => cols.map(m => fnSum([m], f));
+  const pct = v => v == null ? '—' : v.toFixed(1) + '%';
 
   document.getElementById('body').innerHTML = `
-  <div class="hint">🔻 <b>광고가 보인 순간부터 계약까지</b>, 사람이 줄어드는 길을 위에서 아래로 따라갑니다.
+  ${gaSubBar()}
+  <div class="hint">🔻 <b>광고가 보인 순간부터 계약까지</b> 사람이 줄어드는 길을 위에서 아래로 따라갑니다.
     막대 폭은 눈으로 견주라고 완만하게 눌러 그린 것이라 실제 비율이 아니고, 진짜 숫자는 막대 안에 있습니다.
-    오른쪽 꺾은선은 <b>${all[0].slice(2).replace('-', '년 ')}월부터 지금까지</b>의 월별 흐름이고,
-    색이 깔린 구간이 지금 고른 기간입니다.</div>
+    <b style="color:${PURPLE}">보라</b>는 광고로 들어온 몫, <b style="color:#8a93a5">회색</b>은 그냥 찾아온 몫입니다.</div>
 
   <div class="seg" style="margin-bottom:12px">
     ${[[1,'이번 달'],[3,'최근 3개월'],[6,'최근 6개월'],[12,'최근 12개월']].map(([n, lb]) =>
@@ -1664,26 +1680,39 @@ function vFunnel() {
       <div><span>계약 금액</span><b>${nf(Math.round(amt / 10000))}<small>만원</small></b></div>
       <div><span>계약 1건당 광고비</span><b>${V[6].v ? nf(Math.round(cost / V[6].v / 10000)) : '—'}<small>만원</small></b></div>
       <div><span>상담 1건당 광고비</span><b>${V[3].v ? nf(Math.round(cost / V[3].v)) : '—'}<small>원</small></b></div>
-      <div><span>광고 100만 번 보여주면</span><b>${V[0].v ? (V[6].v / V[0].v * 1000000).toFixed(1) : '—'}<small>건 계약</small></b></div>
+      <div><span>광고로 들어온 상담</span><b>${V[3].v ? Math.round(adCv / V[3].v * 100) : '—'}<small>% · ${nf(adCv)}건</small></b></div>
     </div>
-    ${ctLast < 12 ? `<div class="note" style="margin-top:10px;color:#b45309">⚠ ${lastM.slice(2).replace('-', '.')}월 계약은 ${ctLast}건으로, 아직 다 올라오지 않았을 수 있습니다. 달이 끝나고 다시 보세요.</div>` : ''}
+    ${ctLast < 12 ? `<div class="note" style="margin-top:10px;color:#b45309">⚠ ${fnM(lastM)}월 계약은 ${ctLast}건으로, 아직 다 올라오지 않았을 수 있습니다. 달이 끝나고 다시 보세요.</div>` : ''}
   </div>
 
   <div class="card">
     <h3>월별로 늘어놓고 보기</h3>
-    <div class="note">어느 달에 어디가 막혔는지 가로로 따라가며 봅니다 · 색이 진할수록 그 줄에서 큰 달</div>
-    <table class="fntb"><thead><tr><th>단계</th>${cols.map(m =>
-      `<th${ms.indexOf(m) >= 0 ? ' class="on"' : ''}>${m.slice(2).replace('-', '.')}</th>`).join('')}</tr></thead>
-      <tbody>${FN_STEPS.map(s => { const c = tb(s.f), mx = Math.max.apply(null, c.concat([1]));
-        return `<tr><td class="nm">${s.nm}</td>${c.map(v =>
-          `<td style="background:rgba(109,40,217,${(0.08 + 0.6 * (v / mx)).toFixed(2)})">${nf(v)}</td>`).join('')}</tr>`;
-      }).join('')}
-      <tr class="rt"><td class="nm">방문 100명당 상담</td>${cols.map(m => { const o = MON[m] || {}, g = o.ga || {};
-        return `<td>${g.pv ? (o.tot / g.pv * 100).toFixed(1) + '명' : '—'}</td>`; }).join('')}</tr>
-      <tr class="rt"><td class="nm">상담 중 0.7↑ 비율</td>${cols.map(m => { const o = MON[m] || {};
-        return `<td>${o.tot ? Math.round(o.o7 / o.tot * 100) + '%' : '—'}</td>`; }).join('')}</tr>
-      <tr class="rt"><td class="nm">상담 1건당 광고비</td>${cols.map(m => { const o = MON[m] || {}, a = o.ad || {};
-        return `<td>${o.tot && a.cost ? nf(Math.round(a.cost / o.tot)) + '원' : '—'}</td>`; }).join('')}</tr>
+    <div class="note">맨 오른쪽이 가장 가까운 달입니다 · 앞의 달은 견주라고 흐리게 뒀습니다</div>
+    <table><thead><tr><th>단계</th>${cols.map((m, i) =>
+      `<th${i === cols.length - 1 ? ' style="color:#5b21b6"' : ''}>${fnM(m)}</th>`).join('')}</tr></thead>
+      <tbody>
+      ${tr('광고 노출', by(o => (o.ad || {}).imp))}
+      ${tr('광고 클릭', by(o => (o.ad || {}).clk))}
+      ${tr('공홈 방문', by(o => (o.ga || {}).pv))}
+      ${tr('상담 신청', by(o => o.tot), null, 'lav')}
+      ${tr('　· 광고로', by(fnAd))}
+      ${tr('　· 그냥 찾아와서', by(fnNat))}
+      ${tr('상담희망', by(o => o.ha))}
+      ${tr('0.7↑ 가망', by(o => o.o7))}
+      ${tr('계약', by((o, c) => c.n), null, 'lav')}
+      </tbody></table>
+    <h3 style="margin-top:20px;font-size:13px">넘어가는 비율</h3>
+    <table><thead><tr><th>구간</th>${cols.map((m, i) =>
+      `<th${i === cols.length - 1 ? ' style="color:#5b21b6"' : ''}>${fnM(m)}</th>`).join('')}</tr></thead>
+      <tbody>
+      ${tr('노출 1만 번당 클릭', cols.map(m => { const a = (MON[m] || {}).ad || {};
+        return a.imp ? a.clk / a.imp * 10000 : null; }), v => v == null ? '—' : v.toFixed(0) + '번')}
+      ${tr('방문 100명당 상담', cols.map(m => { const o = MON[m] || {}, g = o.ga || {};
+        return g.pv ? o.tot / g.pv * 100 : null; }), v => v == null ? '—' : v.toFixed(1) + '명')}
+      ${tr('상담 중 0.7↑', cols.map(m => { const o = MON[m] || {};
+        return o.tot ? o.o7 / o.tot * 100 : null; }), v => v == null ? '—' : Math.round(v) + '%')}
+      ${tr('상담 1건당 광고비', cols.map(m => { const o = MON[m] || {}, a = o.ad || {};
+        return o.tot && a.cost ? a.cost / o.tot : null; }), v => v == null ? '—' : nf(Math.round(v)) + '원')}
       </tbody></table>
   </div>
 
@@ -1691,9 +1720,11 @@ function vFunnel() {
     <h3>아직 못 넣은 것</h3>
     <div class="note" style="line-height:1.9">
       <b>검색량</b> — "무인탁구장" 같은 말을 사람들이 네이버에서 한 달에 몇 번 찾는지는 지금 어디에서도 받아오지 않습니다.
-      네이버 검색광고에서 키워드 월간 조회수를 받아 시트에 붙이면 맨 윗칸이 채워집니다.<br>
-      <b>계약까지 걸린 시간</b> — 어느 상담이 언제 계약으로 바뀌었는지가 날짜로 안 남아 있습니다.
-      그래서 지금은 같은 달끼리만 견줍니다. 계약 시트에 "최초 상담일"이 생기면 진짜 전환율을 뽑을 수 있습니다.
+      네이버 검색광고 키워드 도구의 월간 조회수를 시트에 붙이면 맨 윗칸이 채워집니다.<br>
+      <b>상담희망·0.7·계약의 광고/자연 구분</b> — 주 단위로는 채널이 남아 있는데 달 단위 집계에는 안 들어가 있습니다.
+      다음 주차 업데이트 때 같이 뽑아 넣으면 끝까지 두 색으로 갈라 볼 수 있습니다.<br>
+      <b>계약까지 걸린 시간</b> — 어느 상담이 언제 계약으로 바뀌었는지가 날짜로 안 남아 있어 지금은 같은 달끼리만 견줍니다.
+      계약 시트에 "최초 상담일"이 생기면 진짜 전환율이 나옵니다.
     </div>
   </div>`;
 }
@@ -1737,11 +1768,13 @@ function gaTrend3(li){
 }
 
 function gaSubBar(){
-  return `<div class="seg"><button class="${GA_SUB==='now'?'on':''}" onclick="setGaSub('now')">페이지 현황</button><button class="${GA_SUB==='sec'?'on':''}" onclick="setGaSub('sec')">페이지 속 행동</button></div>`;
+  return `<div class="seg"><button class="${GA_SUB==='now'?'on':''}" onclick="setGaSub('now')">페이지 현황</button><button class="${GA_SUB==='sec'?'on':''}" onclick="setGaSub('sec')">페이지 속 행동</button><button class="${GA_SUB==='fn'?'on':''}" onclick="setGaSub('fn')">퍼널</button></div>`;
 }
 
 function vGa(){
   if (GA_SUB === 'sec') return vGaSec();
+  if (GA_SUB === 'fn') return vFunnel();
+  if (GA_SUB === 'fn') return vFunnel();
   const {W, G} = D;
   /* GA는 적재가 늦어 지난주에 값이 없을 수 있음 → 데이터가 있는 마지막 주를 기준으로 */
   let li = D.li; while (li > 0 && !G.tot.pv[li]) li--;
