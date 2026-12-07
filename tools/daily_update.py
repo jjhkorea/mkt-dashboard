@@ -73,7 +73,7 @@ def build(wb, pico, kwconv):
         ch = chan(S(r[9]), S(r[10])); o7 = S(r[16]).lower() in O7
         recs.append((d, ch, bz, fm, o7, hy, hy or fm == '빠른상담'))
         if ch == '네이버' and S(r[10]).lower() in ('search', 'bsa'):
-            kwconv.append((d, S(r[12]), hy or fm == '빠른상담', o7))
+            kwconv.append((d, S(r[12]), hy or fm == '빠른상담', o7, S(r[10]).lower(), S(r[11]), S(r[13])))
 
     hang = re.compile('[가-힣]'); seen = set()
     for r in csv.DictReader(open(pico, encoding='utf-8-sig')):
@@ -102,36 +102,59 @@ def build(wb, pico, kwconv):
 def build_kw(wb, kwconv):
     """네이버 SA 키워드 × 주차 (2026-01-05 주부터).
     상담 = 네이버(search·bsa) 상담을 utm_term 으로 센다 (구글 검색광고는 같은 키워드여도 넣지 않는다).
-    광고 = Tableau_광고 네이버 search·브랜드검색 행을 (주차, 캠페인, 키워드)로 합친다. 상담이 1건이라도 있는 키워드만 담는다.
-    결과: {w0, n, k:{키워드:{a:{캠페인:[[주i,노출,클릭,광고비],..]}, v:[[주i,상담,상담희망,0.7↑],..]}}, nk:[[주i,상담,..]](키워드 미기록)}"""
-    W0 = datetime.date(2026, 1, 5)
+    광고 = Tableau_광고 네이버 search·브랜드검색 행을 (주차, 캠페인, 키워드)로 합친다.
+
+    상담 분류 (utm_term 기준)
+      · 등록 키워드  : 광고 시트에 있는 키워드 → k (광고 지표 붙음)
+      · 확장 검색어  : 2026-12-02 이후 search 상담인데 등록 키워드가 아닌 값.
+                       홈페이지가 빈 utm_term 을 n_query(실제 검색어)로 채운 것 → x
+      · 검색어 미확인: utm_term 공란 (12/2 이전 확장 유입 대부분, 이후엔 복구 실패) → nk
+      · 12/2 이전에 등록 키워드가 아닌 값은 옛 키워드일 수 있어 기존처럼 k 에 둔다
+    확장 노출 = 광고 시트 키워드 '-' 행(등록 키워드 없이 잡힌 성과) → xa (캠페인별)
+    결과: {w0, n, fix, k:{키워드:{a:{캠페인:[[주i,노출,클릭,광고비]]}, v:[[주i,상담,상담희망,0.7↑]]}},
+           x:{검색어:{v:[...], g:[캠페인/광고그룹]}}, xc:{캠페인:[[주i,상담,..]]}, nk:[[주i,상담,..]], nkc:{캠페인:[[주i,상담,..]]}, xa:{캠페인:[[주i,노출,클릭,광고비]]}}"""
+    W0 = datetime.date(2026, 1, 5); FIX = datetime.date(2026, 12, 2)
     wk = lambda d: (d - W0).days // 7
-    V = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0]))
-    nk = collections.defaultdict(lambda: [0, 0, 0])
+    tri = lambda: [0, 0, 0]
+    ADW = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(tri)))
+    XA = collections.defaultdict(lambda: collections.defaultdict(tri))
     last = 0
-    for d, term, ha, o7 in kwconv:
-        if d < W0: continue
-        i = wk(d); last = max(last, i)
-        t = nk[i] if term in ('', '-', '(미기록)') else V[term][i]
-        t[0] += 1; t[1] += ha; t[2] += o7
-    A = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0, 0])))
     ws = next(wb[n] for n in wb.sheetnames if n.endswith('광고'))
     for r in ws.iter_rows(min_row=2, values_only=True):
         d = asd(r[0])
         if not d or d < W0 or S(r[1]).lower() != 'naver': continue
         ty = S(r[2]).lower()
         if not (ty == 'search' or ty.startswith('브랜드검색')): continue
-        kw = S(r[5])
-        if kw not in V: continue
         try: im, ck, co = int(r[6] or 0), int(r[7] or 0), int(r[8] or 0)
         except (TypeError, ValueError): continue
+        i = wk(d); last = max(last, i); kw = S(r[5])
+        t = XA[S(r[3])][i] if kw in ('', '-') else ADW[kw][S(r[3])][i]
+        t[0] += im; t[1] += ck; t[2] += co
+    REG = set(ADW)
+    V = collections.defaultdict(lambda: collections.defaultdict(tri))
+    X = collections.defaultdict(lambda: collections.defaultdict(tri)); XG = collections.defaultdict(set)
+    XC = collections.defaultdict(lambda: collections.defaultdict(tri))
+    nk = collections.defaultdict(tri); nkc = collections.defaultdict(lambda: collections.defaultdict(tri))
+    for d, term, ha, o7, med, cp, grp in kwconv:
+        if d < W0: continue
         i = wk(d); last = max(last, i)
-        t = A[kw][S(r[3])][i]; t[0] += im; t[1] += ck; t[2] += co
-    out = dict(w0=(W0 - EPOCH).days, n=last + 1, k={},
-               nk=[[i] + v for i, v in sorted(nk.items())])
+        if term in ('', '-', '(미기록)') or term.startswith('{'):
+            ts = [nk[i], nkc[cp or '(캠페인 없음)'][i]]
+        elif term in REG or med != 'search' or d < FIX:
+            ts = [V[term][i]]
+        else:
+            ts = [X[term][i], XC[cp or '(캠페인 없음)'][i]]; XG[term].add(f'{cp}/{grp}' if grp else cp)
+        for t in ts: t[0] += 1; t[1] += ha; t[2] += o7
+    out = dict(w0=(W0 - EPOCH).days, n=last + 1, fix=(FIX - EPOCH).days, k={}, x={},
+               nk=[[i] + v for i, v in sorted(nk.items())],
+               nkc={cp: [[i] + v for i, v in sorted(m.items())] for cp, m in nkc.items()},
+               xc={cp: [[i] + v for i, v in sorted(m.items())] for cp, m in XC.items()},
+               xa={cp: [[i] + v for i, v in sorted(m.items()) if any(v)] for cp, m in XA.items()})
     for kw, vs in V.items():
         out['k'][kw] = dict(v=[[i] + v for i, v in sorted(vs.items())],
-                            a={cp: [[i] + v for i, v in sorted(ws_.items()) if any(v)] for cp, ws_ in A[kw].items()})
+                            a={cp: [[i] + v for i, v in sorted(m.items()) if any(v)] for cp, m in ADW[kw].items()})
+    for q, vs in X.items():
+        out['x'][q] = dict(v=[[i] + v for i, v in sorted(vs.items())], g=sorted(XG[q]))
     return out
 
 
@@ -156,9 +179,12 @@ def verify(O, lines):
     grab = lambda pre: json.loads(next(l for l in lines if l.startswith(pre))[len(pre):].rstrip().rstrip(';'))
     SNAP = grab('const SNAP = '); MON = grab('const MON = ')
     day = lambda i: EPOCH + datetime.timedelta(O['d0'] + i)
+    # 스냅샷이 아는 마지막 날까지만 비교 (원본이 더 최신이면 그 뒤는 비교 대상 아님)
+    cut = datetime.date.fromisoformat(((SNAP.get('F') or {}).get('상담인입') or {}).get('last') or '2100-01-01')
     def roll(keyf):
         R = collections.defaultdict(collections.Counter)
         for i in range(O['n']):
+            if day(i) > cut: break
             c = R[keyf(day(i))]
             for m in ('tot', 'o7', 'hy', 'ha'): c[m] += O[m][i]
             for g in ('ch', 'bz', 'fm'):
@@ -206,6 +232,6 @@ if __name__ == '__main__':
     lines = inject(O, K)
     print(f'DAILY 주입: {d0} ~ {d1} ({O["n"]}일, 상담 {sum(O["tot"]):,}건)')
     print(f'KWD 주입: 2026 {K["n"]}주, 전환 키워드 {len(K["k"])}개, '
-          f'키워드 상담 {sum(x[1] for v in K["k"].values() for x in v["v"])}건 · 미기록 {sum(x[1] for x in K["nk"])}건')
+          f'키워드 상담 {sum(x[1] for v in K["k"].values() for x in v["v"])}건 · 확장 검색어 {sum(x[1] for v in K["x"].values() for x in v["v"])}건 · 검색어 미확인 {sum(x[1] for x in K["nk"])}건')
     verify(O, lines)
     verify_kw(K, lines)
