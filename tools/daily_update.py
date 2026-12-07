@@ -2,6 +2,7 @@
 
 사용 (저장소 루트에서):
     python tools/daily_update.py "<중요시트 xlsx>" "<2026 교체 상담 인입 관리대장 - 신청.csv>"
+    (선택) --conv-from-sheet=<서비스계정 키.json> : Tableau_전환 만 구글 시트에서 바로 읽음 (광고는 xlsx)
 
   - xlsx 첫 시트(Tableau_전환)와 교체(픽코) 관리대장에서 일별 집계를 만들어
     index.html 의 `const DAILY = ...;` 한 줄을 교체한다(없으면 SNAP.TST 줄 다음에 넣는다).
@@ -58,10 +59,22 @@ def chan(src, med):
     return '기타'
 
 
-def build(wb, pico, kwconv):
+def conv_rows_from_sheet(key_path):
+    """Tableau_전환 을 엑셀 대신 구글 시트(26_2 태블로 연결 데이터)에서 바로 읽는다 (--conv-from-sheet).
+    landing(20번째 열)이 추가된 뒤 엑셀을 다시 받지 않아도 되게. 서비스 계정 키가 있어야 한다."""
+    from google.oauth2.service_account import Credentials
+    from googleapiclient.discovery import build as gbuild
+    svc = gbuild('sheets', 'v4', credentials=Credentials.from_service_account_file(
+        key_path, scopes=['https://www.googleapis.com/auth/spreadsheets.readonly']), cache_discovery=False)
+    vals = svc.spreadsheets().values().get(spreadsheetId='1l47MsVoGdimKzidYMDNVIxS7h4ecz1yPeyXqYULh9Pw',
+                                           range="'Tableau_전환'!A1:T").execute().get('values', [])
+    return [tuple(r + [None] * (20 - len(r))) for r in vals]
+
+
+def build(wb, pico, kwconv, conv_rows=None):
     """kwconv: 네이버 SA·브랜드검색 상담을 (날짜, utm_term, 상담희망, 0.7↑)로 모아 키워드 표(KWD)에 쓴다."""
-    recs = []  # (date, ch, bz, fm, o7, hy, ha)
-    it = wb[wb.sheetnames[0]].iter_rows(values_only=True)
+    recs = []  # (date, ch, bz, fm, o7, hy, ha, carry, landing 있음)
+    it = iter(conv_rows) if conv_rows is not None else wb[wb.sheetnames[0]].iter_rows(values_only=True)
     next(it)
     for r in it:
         d = asd(r[0])
@@ -71,7 +84,9 @@ def build(wb, pico, kwconv):
         fm = S(r[1]); bz = S(r[15]); bz = bz if bz in BIZ else '기타'
         hy = S(r[8]) == '네, 희망합니다'
         ch = chan(S(r[9]), S(r[10])); o7 = S(r[16]).lower() in O7
-        recs.append((d, ch, bz, fm, o7, hy, hy or fm == '빠른상담'))
+        # 20번째 열 landing (2026-12-07 관리대장에 추가). ' |carry:' = 다른 페이지에서 들어온 utm 을 이어 받은 상담
+        land = S(r[19]) if len(r) > 19 else ''
+        recs.append((d, ch, bz, fm, o7, hy, hy or fm == '빠른상담', '|carry:' in land, bool(land)))
         if ch == '네이버' and S(r[10]).lower() in ('search', 'bsa'):
             kwconv.append((d, S(r[12]), hy or fm == '빠른상담', o7, S(r[10]).lower(), S(r[11]), S(r[13])))
 
@@ -85,15 +100,19 @@ def build(wb, pico, kwconv):
         seen.add(key)
         src = (r.get('utm_source') or '').strip()
         recs.append((datetime.date(int(m[1]), int(m[2]), int(m[3])), '자연' if src == '' else '기타',
-                     '스카독서실', '픽코교체', False, False, False))
+                     '스카독서실', '픽코교체', False, False, False, False, False))
 
     d0 = min(x[0] for x in recs); d1 = max(x[0] for x in recs); n = (d1 - d0).days + 1
     z = lambda: [0] * n
     O = dict(d0=(d0 - EPOCH).days, n=n, gen=datetime.date.today().isoformat(),
-             tot=z(), o7=z(), hy=z(), ha=z(), ch={}, bz={}, fm={})
-    for d, ch, bz, fm, o7, hy, ha in recs:
+             tot=z(), o7=z(), hy=z(), ha=z(), ch={}, bz={}, fm={}, cr=z(), crch={})
+    lands = [x[0] for x in recs if x[8]]
+    O['lf'] = (min(lands) - EPOCH).days if lands else None   # landing 이 처음 기록된 날 (그 전은 carry 집계 불가)
+    for d, ch, bz, fm, o7, hy, ha, cr, _ in recs:
         i = (d - d0).days
         O['tot'][i] += 1; O['o7'][i] += o7; O['hy'][i] += hy; O['ha'][i] += ha
+        if cr:
+            O['cr'][i] += 1; O['crch'].setdefault(ch, z())[i] += 1
         for k, v in (('ch', ch), ('bz', bz), ('fm', fm)):
             O[k].setdefault(v, z())[i] += 1
     return O, d0, d1
@@ -230,11 +249,17 @@ def verify_kw(K, lines):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if len(args) != 2:
         print(__doc__); sys.exit(1)
-    wb = openpyxl.load_workbook(sys.argv[1], read_only=True, data_only=True)
+    wb = openpyxl.load_workbook(args[0], read_only=True, data_only=True)
+    conv = None
+    for a in sys.argv[1:]:
+        if a.startswith('--conv-from-sheet='):
+            conv = conv_rows_from_sheet(a.split('=', 1)[1])
+            print(f'Tableau_전환: 구글 시트에서 {len(conv) - 1:,}행 읽음 (landing 포함)')
     kwconv = []
-    O, d0, d1 = build(wb, sys.argv[2], kwconv)
+    O, d0, d1 = build(wb, args[1], kwconv, conv)
     K = build_kw(wb, kwconv)
     lines = inject(O, K)
     print(f'DAILY 주입: {d0} ~ {d1} ({O["n"]}일, 상담 {sum(O["tot"]):,}건)')
