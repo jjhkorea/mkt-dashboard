@@ -120,6 +120,9 @@ def build_kw(wb, kwconv):
     XA = collections.defaultdict(lambda: collections.defaultdict(tri))
     last = 0
     ws = next(wb[n] for n in wb.sheetnames if n.endswith('광고'))
+    # 같은 행(날짜·유형·캠페인·광고그룹·키워드·노출·클릭·비용)이 두 번 들어온 건 한 번만 센다.
+    # 2026-10-05 네이버 223행이 2중 적재돼 10/5주 광고비가 39,535원 부풀었던 일이 있었음(네이버 키워드 보고서로 확인).
+    seen_ad = set(); dup_ad = 0
     for r in ws.iter_rows(min_row=2, values_only=True):
         d = asd(r[0])
         if not d or d < W0 or S(r[1]).lower() != 'naver': continue
@@ -127,6 +130,9 @@ def build_kw(wb, kwconv):
         if not (ty == 'search' or ty.startswith('브랜드검색')): continue
         try: im, ck, co = int(r[6] or 0), int(r[7] or 0), int(r[8] or 0)
         except (TypeError, ValueError): continue
+        rk = (d, ty, S(r[3]), S(r[4]), S(r[5]), im, ck, co)
+        if rk in seen_ad and (im or ck or co): dup_ad += 1; continue
+        seen_ad.add(rk)
         i = wk(d); last = max(last, i); kw = S(r[5])
         t = XA[S(r[3])][i] if kw in ('', '-') else ADW[kw][S(r[3])][i]
         t[0] += im; t[1] += ck; t[2] += co
@@ -155,6 +161,7 @@ def build_kw(wb, kwconv):
                             a={cp: [[i] + v for i, v in sorted(m.items()) if any(v)] for cp, m in ADW[kw].items()})
     for q, vs in X.items():
         out['x'][q] = dict(v=[[i] + v for i, v in sorted(vs.items())], g=sorted(XG[q]))
+    print(f"  광고 시트 중복 행 제외: {dup_ad}행")
     return out
 
 
