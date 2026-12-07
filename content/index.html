@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공블 캘린더 · 콘텐츠 성과</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#fff; --ink:#1a1d29; --dim:#6b7280; --line:#e8eaf0;
+  --blog:#b6a9e8; --cafe:#8fcfd8; --viral:#e3a9c4;
+  --pri:#6d28d9; --up:#10b981; --dn:#ef4444; --warn:#f59e0b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1560px;margin:0 auto;padding:18px}
+
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--dim);font-size:12px}
+h2{font-size:14px;margin:0 0 2px}
+h2 .hl{color:var(--pri)}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn.sm{padding:3px 10px;font-size:11px;border-radius:99px;color:var(--dim)}
+.btn.sm.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.note{color:var(--dim);font-size:11px;margin-bottom:10px}
+
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--dim);
+  border-radius:9px;padding:8px 16px;font-size:12.5px;font-weight:600;cursor:pointer;
+  font-family:inherit}
+.tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.panel{display:none} .panel.on{display:block}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;
+  margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .lb{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:5px}
+.kpi .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.kpi .v{font-size:23px;font-weight:700;margin-top:4px;letter-spacing:-.02em}
+.kpi .v small{font-size:11px;font-weight:600;color:var(--dim);margin-left:3px}
+.kpi .x{font-size:11px;color:var(--dim);margin-top:3px}
+.kpi.wide{grid-column:span 1}
+@media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}.kpi.wide{grid-column:span 2}}
+.kpi .two{display:flex;gap:26px;margin-top:4px}
+.kpi .two>div{flex:1}
+.kpi .two .n{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.kpi .two .n small{font-size:11px;font-weight:600;color:var(--dim);margin-left:3px}
+.kpi .two .c{font-size:11px;color:var(--dim);margin-top:2px}
+.kpi .hr{height:1px;background:var(--line);margin:11px 0 9px}
+.kpi .r{font-size:11px;color:var(--dim);margin-top:9px;padding-top:8px;
+  border-top:1px solid var(--line)}
+.kpi .r b{color:var(--ink);font-weight:700}
+.kpi .r .sp{display:block;margin-top:3px}
+.kpi .r .pr{display:block;text-align:right;margin-top:5px;font-size:10px;color:#aab0be}
+
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+th{color:var(--dim);font-weight:600;font-size:11px;background:#fafbfd;
+  position:sticky;top:0;z-index:1}
+th:first-child,td:first-child{text-align:left}
+tbody tr:hover{background:#fafbfd}
+tr.sum td{border-top:2px solid var(--line);border-bottom:0;background:#fafbfd}
+tr.sum{cursor:help}
+/* 업종 표 — 전체가 주인공, 질 지표는 그 밑에 작게 */
+#mixTable{table-layout:fixed}
+#mixTable th,#mixTable td{padding:11px 18px;vertical-align:top}
+#mixTable th:nth-child(n+2){text-align:right}
+#mixTable th:first-child,#mixTable td:first-child{width:22%}
+#mixTable td:first-child{font-weight:600;padding-top:13px}
+#mixTable td:nth-child(n+2),#mixTable th:nth-child(n+2){
+  border-left:1px solid #f0f2f6}
+#mixTable td.bl,#mixTable th.bl{border-left:1px solid var(--line)}
+#mixTable td .lab{display:inline-block;min-width:52px;text-align:left}
+#mixTable td b{font-size:15px;font-weight:700}
+#mixTable td .sub{display:block;margin-top:4px;font-size:10.5px;
+  font-weight:500;color:#9aa2b1;white-space:nowrap}
+#mixTable td .sub:first-of-type{margin-top:7px}
+#mixTable td .sv{font-style:normal;font-weight:700;color:#5d6678;
+  display:inline-block;min-width:16px;margin-left:5px;text-align:right}
+#mixTable td .sv.z{color:#ccd1da;font-weight:500}
+.q{display:inline-block;margin-left:6px;padding:0 6px;border-radius:99px;font-size:10px;
+  font-weight:600;color:var(--dim);border:1px solid var(--line);background:var(--card)}
+th .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+.gray{color:#aab0be}
+.pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;
+  font-weight:600;border:1px solid var(--line);color:var(--dim)}
+.pill.on{background:#f3f0ff;border-color:#e0d9fb;color:var(--pri)}
+.pill.g3{background:#fffbeb;border-color:#fde8c0;color:#a16207}
+.pill.g6{background:#fff5f5;border-color:#ffdddd;color:#b91c1c}
+.pill.g1{background:#f4f5f7;border-color:#e6e8ec;color:#9aa0ab}
+
+.h2row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.mini{display:flex;gap:3px;flex:0 0 auto;margin-top:2px}
+.mini button{border:0;background:none;cursor:pointer;font-family:inherit;
+  width:26px;height:16px;border-radius:99px;font-size:9px;font-weight:700;
+  color:#c3c7cf;background:#f1f2f5;letter-spacing:-.02em;padding:0;line-height:16px}
+.mini button.on{background:#c9ccd3;color:#fff}
+
+/* 캘린더 — 아사나식 기간 막대 */
+.calbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;
+  padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);
+  font-family:inherit}
+.btn:hover{border-color:var(--pri);color:var(--pri)}
+.btn.on{background:var(--pri);border-color:var(--pri);color:#fff}
+/* 키워드 필터는 글자색으로만 구른다 — 고른 건 검게, 나머지는 회색 */
+#kwFilter .btn{background:var(--card);color:var(--dim);border-color:var(--line)}
+#kwFilter .btn.on{background:var(--card);color:var(--ink);border-color:var(--ink)}
+#kwFilter .btn:hover{color:var(--ink);border-color:var(--ink)}
+.lg{display:flex;gap:12px;font-size:11px;color:var(--dim);align-items:center;margin-left:auto}
+.lg i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px}
+
+.calbox{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  overflow:hidden}
+.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fafbfd;
+  border-bottom:1px solid var(--line)}
+.dow div{padding:10px 0;text-align:center;font-size:11px;font-weight:600;color:var(--dim)}
+.dow .we{color:#aeb4c0}
+.scroll{max-height:720px;overflow-y:auto}
+
+.mlabel{background:#fafbfd;border-bottom:1px solid var(--line);
+  border-top:1px solid var(--line);padding:6px 12px;font-size:11.5px;font-weight:700;
+  color:var(--ink);position:sticky;top:0;z-index:3}
+.mlabel span{font-weight:600;color:var(--dim);margin-left:6px}
+
+.week{position:relative;border-bottom:1px solid var(--line)}
+.wbg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:absolute;
+  inset:0;z-index:0}
+.wbg div{border-right:1px solid var(--line)}
+.wbg div:last-child{border-right:0}
+.wbg div.we{background:#fafbfd}
+.wbg div.off{background:#fcfcfe}
+.wnum{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative;
+  z-index:1;padding-top:8px}
+.wnum div{font-size:12px;color:var(--dim);font-weight:600;padding-left:9px}
+.wnum div.we{color:#b8bec9}
+.wnum div.today span{background:var(--pri);color:#fff;border-radius:5px;padding:1px 6px}
+.lanes{position:relative;z-index:1;padding:6px 0 12px;min-height:78px}
+.lane{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:5px}
+.bar{border:0;cursor:pointer;font-family:inherit;text-align:left;
+  background:#f3f0ff;color:#5b21b6;border-left:3px solid var(--pri);
+  border-radius:5px;padding:7px 10px;font-size:11.5px;font-weight:600;line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 4px;min-width:0}
+.bar:hover{filter:brightness(.97)}
+.bar.done{background:#ecfdf5;color:#047857;border-left-color:var(--up)}
+.bar.late{background:#fef2f2;color:#b91c1c;border-left-color:var(--dn)}
+.bar.hold{background:#f6f7f9;color:#6b7280;border-left-color:#aab0be;
+  border-left-style:dashed}
+.bar.hold .kw{color:#8b92a0}
+/* 상담이 붙은 글만 색을 또렷하게 — 나머지는 옅게 깐다 */
+.bar.nolead{opacity:.42}
+.bar.nolead:hover{opacity:.85}
+.bar .dot{font-weight:800;opacity:.72;margin-right:4px}
+/* 제목은 왼쪽, 대표 키워드는 오른쪽 끝 — 막대 양쪽을 채운다 */
+.bar{display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.bar .ttl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.bar .kw{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:600;
+  opacity:.62;letter-spacing:0;max-width:40%;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+
+/* 모달 */
+.sheet{position:fixed;inset:0;background:rgba(26,29,41,.4);display:none;
+  align-items:center;justify-content:center;padding:20px;z-index:40}
+.sheet.on{display:flex}
+.sbox{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:20px 22px;
+  box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.sbox .no{font-size:11px;font-weight:700;color:var(--pri)}
+.sbox h3{font-size:16px;margin:5px 0 12px;line-height:1.4}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:12px;
+  margin-bottom:12px}
+.meta dt{color:var(--dim)} .meta dd{margin:0;font-weight:600}
+.kwc{display:inline-flex;align-items:baseline;gap:5px;background:var(--bg);
+  border:1px solid var(--line);border-radius:6px;padding:3px 7px;margin:0 4px 4px 0;
+  font-size:11.5px;font-weight:600}
+.kwc i{font-style:normal;font-weight:600;color:var(--dim);font-size:10.5px}
+.win{background:var(--bg);border-radius:9px;padding:11px 13px;margin-bottom:12px}
+.win .wt{font-size:11px;color:var(--dim);font-weight:600;margin-bottom:7px}
+.win .r{display:flex;justify-content:space-between;padding:3px 0;font-size:12px}
+.acts{display:flex;gap:7px}
+.acts a{flex:1;text-align:center;background:var(--pri);color:#fff;border-radius:8px;
+  padding:9px;font-weight:600;text-decoration:none;font-size:12.5px}
+.acts button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;
+  padding:9px 16px;font-weight:600;cursor:pointer;font-family:inherit;font-size:12.5px}
+.empty{padding:28px;text-align:center;color:var(--dim);font-size:12px;line-height:1.7}
+/* 상담 건별 목록 */
+.leadrows{max-height:210px;overflow-y:auto;margin-top:2px}
+.lr{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:12px;
+  border-top:1px solid var(--line)}
+.lr:first-child{border-top:0}
+.lr .d{font-variant-numeric:tabular-nums;color:var(--dim);flex:0 0 76px}
+.lr .i{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr .i code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+  font-weight:600;background:#fff;border:1px solid var(--line);border-radius:5px;
+  padding:1px 6px;color:var(--ink);margin-right:4px}
+.lr .i code.cp{background:#f3f0ff;border-color:#e0d9fb;color:var(--pri)}
+.lr .b{flex:0 0 auto;display:flex;gap:4px}
+/* 표에서 글을 누르면 상세가 열린다 */
+#postTable tbody tr,#coldTable tbody tr{cursor:pointer}
+#postTable tbody tr:hover,#coldTable tbody tr:hover{background:#f3f0ff}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div><h1>공블 캘린더 · 콘텐츠 성과</h1>
+      <div class="sub" id="sub">읽는 중…</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-p="cal">캘린더</button>
+    <button class="tab" data-p="perf">상담인입 성과</button>
+  </div>
+
+  <section class="panel on" id="p-cal">
+    <div class="calbar">
+      <button class="btn on" id="toToday">오늘로</button>
+      <button class="btn" id="calScopeBtn">3주</button>
+      <span class="sub" id="calRange"></span>
+      <div class="lg">
+        <span>막대 = 착수일 → 발행일</span><span><i style="background:var(--up)"></i>발행함</span>
+        <span><i style="background:var(--pri)"></i>예정</span>
+        <span><i style="background:var(--dn)"></i>지남</span>
+        <span><i style="background:#aab0be"></i>보류</span>
+        <span style="opacity:.42"><i style="background:var(--up)"></i>상담 없음</span>
+      </div>
+    </div>
+    <div class="calbox">
+      <div class="dow"><div class="we">일</div><div>월</div><div>화</div><div>수</div>
+        <div>목</div><div>금</div><div class="we">토</div></div>
+      <div class="scroll" id="scroll"><div id="grid"></div></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="h2row"><div>
+        <h2>쓴 키워드</h2>
+        <div class="note" id="kwNote">검색광고 월 검색량 · 공블 제목에 마지막으로 쓴 날 기준</div>
+      </div><div class="mini" id="kwScopeBtn"></div></div>
+      <div class="calbar" id="kwFilter" style="margin-bottom:8px"></div>
+      <div style="overflow-x:auto;max-height:420px"><table id="kwTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>추천 키워드</h2>
+      <div class="note">검색량은 있는데 아직 공블 제목에 안 쓴 것</div>
+      <div style="overflow-x:auto;max-height:320px"><table id="kwRec"></table></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-perf">
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="chead">
+        <h2 id="mixTitle"><span class="hl">최근 14개월</span> 채널별 직접기여</h2>
+        <div style="display:flex;gap:6px">
+          <button class="btn sm" id="qLineBtn">상담 질 보기</button>
+          <button class="btn sm" id="mixScopeBtn">90일</button>
+        </div>
+      </div>
+      <div class="note" id="mixNote">막대 위 숫자는 그 달 전체 · 중복·상담미진행 제외</div>
+      <div id="mixChart"></div>
+    </div>
+    <div class="card">
+      <h2><span class="hl">최근 90일</span> 업종별 직접기여</h2>
+      <div class="note" id="mixNote2"></div>
+      <div style="overflow-x:auto"><table id="mixTable"></table></div>
+    </div>
+    <div class="card">
+      <h2><span class="hl">최근 90일</span> 기준 상담인입 직접기여 포스팅</h2>
+      <div class="note" id="postNote"></div>
+      <div style="overflow-x:auto;max-height:460px"><table id="postTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>한때 기여했던 포스팅 <span class="hl">(91~360일)</span></h2>
+      <div class="note" id="coldNote"></div>
+      <div style="overflow-x:auto;max-height:420px"><table id="coldTable"></table></div>
+    </div>
+  </section>
+</div>
+
+<div class="sheet" id="sheet"><div class="sbox" id="sbox"></div></div>
+
+<script>
+const F = n => (n ?? 0).toLocaleString('ko-KR');
+const CHC = { '블로그':'var(--blog)', '카페':'var(--cafe)', '체험단':'var(--viral)' };
+const TIER = { recent:['최근','on'], m3:['3개월','g3'], m6:['6개월','g6'], y1:['1년','g1'] };
+let D = null, KW = null, kwTier = 'all', kwScope = 'core', CAL3 = true, MIX90 = false, QLINE = false;
+
+Promise.all([
+  fetch('data.json?t='+Date.now()).then(r => r.json()),
+  fetch('keywords.json?t='+Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)
+]).then(([d, k]) => { D = d; KW = k; init(); });
+
+function init(){
+  document.getElementById('sub').innerHTML =
+    `집계 기준 ${D.asOf} · 생성 ${D.builtAt}` +
+    (D.ga?.lastDate ? ` · 유입 ${D.ga.lastDate}까지` : '') +
+    (D.gaStale ? ` <b style="color:var(--dn)">※ ${esc(D.gaStale)}</b>` : '');
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    document.querySelectorAll('.panel').forEach(p =>
+      p.classList.toggle('on', p.id === 'p-' + t.dataset.p));
+  });
+  document.getElementById('toToday').onclick = scrollToday;
+  const csb = document.getElementById('calScopeBtn');
+  csb.onclick = () => {
+    CAL3 = !CAL3;
+    csb.textContent = CAL3 ? '3주' : '전체';
+    csb.classList.toggle('on', !CAL3);
+    drawCal();
+    setTimeout(scrollToday, 40);
+  };
+  const msb = document.getElementById('mixScopeBtn');
+  msb.onclick = () => {
+    MIX90 = !MIX90;
+    msb.textContent = MIX90 ? '14개월' : '90일';
+    msb.classList.toggle('on', MIX90);
+    drawPerf();
+  };
+  const qlb = document.getElementById('qLineBtn');
+  qlb.onclick = () => {
+    QLINE = !QLINE;
+    qlb.classList.toggle('on', QLINE);
+    drawPerf();
+  };
+  document.getElementById('sheet').onclick = e => {
+    if (e.target.id === 'sheet') closeSheet(); };
+  drawCal(); drawPerf(); drawKw();
+  setTimeout(scrollToday, 60);
+}
+
+/* ── 캘린더: 착수일~발행일 기간 막대 (아사나식) ── */
+function drawCal(){
+  const today = D.asOf;
+  const ev = D.calendar.map(e => ({
+    ...e,
+    s: e.start && e.start <= e.date ? e.start : e.date,   // 착수일이 뒤면 발행일만
+    e: e.date
+  }));
+
+  let from = new Date(today + 'T00:00:00'), to = new Date(today + 'T00:00:00');
+  if (CAL3){                       // 전주 · 이번주 · 다음주
+    from.setDate(from.getDate() - from.getDay() - 7);
+    to.setDate(to.getDate() + (6 - to.getDay()) + 7);
+  } else {
+    from.setMonth(from.getMonth() - 3);
+    to.setMonth(to.getMonth() + 2);
+    from.setDate(from.getDate() - from.getDay());
+    to.setDate(to.getDate() + (6 - to.getDay()));
+  }
+  document.getElementById('calRange').textContent = `${iso(from)} ~ ${iso(to)}`;
+
+  let html = '', curM = '';
+  for (let w = new Date(from); w <= to; w.setDate(w.getDate() + 7)){
+    const ws = new Date(w), we = new Date(w); we.setDate(ws.getDate() + 6);
+    const wsI = iso(ws), weI = iso(we);
+
+    // 그 주의 월이 바뀌면 띠
+    const midM = new Date(ws); midM.setDate(ws.getDate() + 3);
+    const ym = iso(midM).slice(0,7);
+    if (ym !== curM){
+      curM = ym;
+      const inM = D.calendar.filter(x => x.date.slice(0,7) === ym);
+      const dn = inM.filter(x => x.published).length;
+      html += `<div class="mlabel" id="m-${ym}">${ym.replace('-','년 ')}월
+        <span>${inM.length}건${inM.length?` · 발행 ${dn}`:''}</span></div>`;
+    }
+
+    // 이 주와 겹치는 일정
+    const hits = ev.filter(x => x.s <= weI && x.e >= wsI)
+                   .sort((a,b) => a.s < b.s ? -1 : a.s > b.s ? 1 : (a.e < b.e ? -1 : 1));
+    // 레인 배치
+    const lanes = [];
+    hits.forEach(x => {
+      const c1 = Math.max(0, dayIdx(ws, x.s));
+      const c2 = Math.min(6, dayIdx(ws, x.e));
+      let L = lanes.find(l => l.every(b => b.c2 < c1 - 0 || b.c1 > c2));
+      if (!L){ L = []; lanes.push(L); }
+      L.push({ ...x, c1, c2 });
+    });
+
+    // 배경 + 날짜
+    let bg = '', nums = '';
+    for (let i = 0; i < 7; i++){
+      const d = new Date(ws); d.setDate(ws.getDate() + i);
+      const k = iso(d), we2 = (i === 0 || i === 6);
+      const off = k.slice(0,7) !== ym;
+      bg += `<div class="${we2?'we':''}${off?' off':''}"></div>`;
+      nums += `<div class="${we2?'we':''}${k===today?' today':''}" data-d="${k}">
+        <span>${d.getDate()===1?(d.getMonth()+1)+'/1':d.getDate()}</span></div>`;
+    }
+    html += `<div class="week"><div class="wbg">${bg}</div>
+      <div class="wnum">${nums}</div><div class="lanes">` +
+      (lanes.length ? lanes.map(L => `<div class="lane">` +
+        L.map(b => {
+          // 보류는 밀린 게 아니라 멈춰 세운 것 — late로 묶지 않는다
+          const cls = b.hold ? 'hold'
+                    : b.published ? 'done' : (b.e < today ? 'late' : '');
+          const days = Math.round((new Date(b.e) - new Date(b.s))/86400000) + 1;
+          const lead = D.leads?.byPost?.[b.no]?.total || 0;   // 상담 없으면 옅게
+          // 막대 오른쪽 끝은 비워두지 않는다 — 그 글의 대표 키워드를 붙인다
+          const kw = (KW?.byPost?.[b.no] || [])[0];
+          const tail = b.hold ? `<em class="kw">보류</em>`
+                     : kw ? `<em class="kw">${esc(kw.kw)}</em>`
+                     : (lead ? `<em class="kw">상담 ${lead}</em>` : '');
+          return `<button class="bar ${cls}${lead || b.hold ? '' : ' nolead'}" data-no="${b.no}"
+            style="grid-column:${b.c1+1}/${b.c2+2}"
+            title="${esc(b.title||'')} · ${b.s} → ${b.e} (${days}일)${
+              b.hold?` · ${esc(b.memo||'보류')}`:''}${lead?` · 상담 ${lead}건`:''}${kw?` · ${kw.kw}`:''}">
+            <span class="ttl"><span class="dot">${
+              b.hold?'⏸':b.published?'●':'○'}</span>${esc(b.title || b.no)}</span>${tail}</button>`;
+        }).join('') + `</div>`).join('')
+        : `<div style="height:30px"></div>`) +
+      `</div></div>`;
+  }
+  document.getElementById('grid').innerHTML = html;
+  document.querySelectorAll('.bar').forEach(b => b.onclick = () => openSheet(b.dataset.no));
+}
+function dayIdx(ws, isoStr){
+  return Math.round((new Date(isoStr+'T00:00:00') - ws) / 86400000);
+}
+function scrollToday(){
+  const sc = document.getElementById('scroll');
+  const el = sc.querySelector(`.wnum div[data-d="${D.asOf}"]`);
+  if (el) sc.scrollTop = Math.max(0, el.closest('.week').offsetTop - 110);
+}
+function iso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+/* 90일 계약 내역 — 합계 행에 마우스를 올리면 뜬다 */
+function dealTip(ld){
+  const di = ld.dealsInd || {};
+  const rows = Object.entries(di)
+    .map(([ind, byCh]) => [ind, Object.entries(byCh).filter(([,n]) => n)])
+    .filter(([,v]) => v.length);
+  const all = rows.reduce((s,[,v]) => s + v.reduce((a,[,n])=>a+n, 0), 0);
+  if (!all) return `최근 90일 계약 0건\n(상담자 연락처·메일이 계약 명단과 맞고, 계약일이 상담 이후인 것만)`;
+  return `최근 90일 계약 ${all}건\n` +
+    rows.map(([ind, v]) =>
+      `· ${ind} — ` + v.map(([c,n]) => `${c} ${n}건`).join(', ')).join('\n') +
+    `\n(상담자 연락처·메일이 계약 명단과 맞고, 계약일이 상담 이후인 것만)`;
+}
+
+/* 글이 쓴 키워드 — 검색량 큰 순 */
+function kwOf(no){
+  const ks = KW?.byPost?.[no];
+  if (!ks || !ks.length) return '<span class="gray">잡힌 키워드 없음</span>';
+  return ks.map(k => `<span class="kwc">${esc(k.kw)}
+    <i>${F(k.vol)}</i></span>`).join('');
+}
+
+/* 상담 건별 — 날짜·업종·계약 여부만 (개인정보는 담지 않는다) */
+function leadList(l){
+  const it = l?.items || [];
+  if (!it.length) return '';
+  const today = new Date(D.asOf);
+  const band = d => {
+    const gap = Math.floor((today - new Date(d)) / 86400000);
+    return gap <= 89 ? ['90일', 'on'] : gap <= 359 ? ['91~360일', 'g3'] : ['그 이전', 'g1'];
+  };
+  // 같은 값이 모든 줄에 반복되면 줄에서 빼고 제목에 한 번만 적는다
+  const uniq = k => [...new Set(it.map(x => x[k] || '-'))];
+  const inds = uniq('ind'), bands = [...new Set(it.map(x => band(x.d)[0]))];
+  const head = [
+    `상담 ${it.length}건`,
+    inds.length === 1 ? inds[0] : null,
+    bands.length === 1 ? bands[0] : null,
+  ].filter(Boolean).join(' · ');
+  return `<div class="win"><div class="wt">${esc(head)}</div>
+    <div class="leadrows">` +
+    it.map(x => {
+      const [bt, bc] = band(x.d);
+      return `<div class="lr"><span class="d">${x.d}</span>
+        <span class="i">${x.cp ? `<code class="cp">${esc(x.cp)}</code>` : ''}<code>${
+          esc(x.ct || '발행일 매칭')}</code></span>
+        <span class="b">${inds.length > 1 ? `<span class="pill">${esc(x.ind||'-')}</span>` : ''}${
+          bands.length > 1 ? `<span class="pill ${bc}">${bt}</span>` : ''}${
+          x.deal ? `<span class="pill on">계약</span>` : ''}</span></div>`;
+    }).join('') + `</div></div>`;
+}
+
+/* ── 글 상세 ── */
+function openSheet(no){
+  const e = D.calendar.find(x => x.no === no); if (!e) return;
+  const days = Math.floor((new Date(D.asOf) - new Date(e.date)) / 86400000);
+  const period = !e.published
+    ? (days < 0 ? `발행 예정 · ${-days}일 남음` : `예정일이 ${days}일 지남`)
+    : (days === 0 ? '오늘 발행' : `발행 후 ${days}일`);
+  const l = D.leads?.byPost?.[no];
+  const body = l
+    ? `<div class="win"><div class="wt">상담인입 · 발행 후 ${days}일</div>
+       <div class="r"><span>누적</span><b>${F(l.total)}건</b></div>
+       <div class="r"><span>D+7</span><b>${F(l.d7)}건</b></div>
+       <div class="r"><span>D+30</span><b>${F(l.d30)}건</b></div>
+       <div class="r"><span>최근 90일</span><b>${F(l.r90)}건</b></div>
+       <div class="r"><span>91~360일</span><b>${F(l.prev)}건</b></div></div>`
+      + leadList(l)
+    : `<div class="win"><div class="wt">상담인입</div>
+       <div class="sub">아직 매칭된 상담이 없습니다.</div></div>`;
+  document.getElementById('sbox').innerHTML = `
+    <div class="no">${e.no}</div><h3>${esc(e.title || '(제목 없음)')}</h3>
+    <dl class="meta">
+      <dt>키워드</dt><dd>${kwOf(no)}</dd>
+      <dt>담당</dt><dd>${esc(e.owner || '-')}</dd>
+    </dl>${body}
+    <div class="acts">
+      ${e.link ? `<a href="${e.link}" target="_blank">글 보러가기</a>` : ''}
+      <button onclick="closeSheet()">닫기</button></div>`;
+  document.getElementById('sheet').classList.add('on');
+}
+function closeSheet(){ document.getElementById('sheet').classList.remove('on'); }
+
+/* ── 성과 ── */
+function drawPerf(){
+  const ga = D.ga || {}, ld = D.leads || {};
+  const chs = ['블로그','카페','체험단'];
+  const months = [...new Set([...(ga.months||[]), ...(ld.months||[])])].sort();
+  const recent = months.slice(-14);
+
+  // KPI — 당월 기준 (발행건 / 상담인입)
+  const CM = D.asOf.slice(0,7);
+  const pubCnt = D.calendar.filter(e => e.published && e.date.slice(0,7) === CM).length;
+  const mL = c => (ld.monthly?.[CM]||{})[c] || 0;
+  const mSum = chs.reduce((s,c)=>s+mL(c),0);
+
+  /* 유입 → 상담 전환율. GA가 상담보다 며칠 짧게 끝나므로 누적으로 잰다 */
+  const gT = c => (ga.total||{})[c] || 0;
+  const lT = c => (ld.total||{})[c] || 0;
+  const cv = (l,g) => g > 0 ? (l / g * 100).toFixed(1) + '%' : '-';
+  const dT = c => (ld.deals||{})[c] || 0;
+  /* 전환율은 최근 14개월 — 유입도 같은 구간으로 자른다 */
+  const rFrom = (ld.gaFrom||'').slice(0,7), rTo = (ld.gaTo||'').slice(0,7);
+  const gWin = c => (ga.months||[]).reduce((s,m) =>
+    s + ((m >= rFrom && m <= rTo) ? ((ga.monthly?.[m]||{})[c]||0) : 0), 0);
+  const gaL = c => (ld.inGa||{})[c] ?? lT(c);
+  const gaD = c => (ld.dealsGa||{})[c] || 0;
+  const span = (ld.gaFrom && ld.gaTo)
+    ? `${ld.gaFrom.slice(2).replace(/-/g,'.')} ~ ${ld.gaTo.slice(2).replace(/-/g,'.')}`
+    : '';
+  const rate = c => `<div class="r">유입 ${F(gWin(c))} · 전환 <b>${cv(gaL(c), gWin(c))}</b>
+    <span class="sp">계약 <b>${F(gaD(c))}</b>건 · <b>${cv(gaD(c), gaL(c))}</b></span>
+    <span class="pr">${span}</span></div>`;
+  const gSum = chs.reduce((s,c)=>s+gWin(c),0), lSum = chs.reduce((s,c)=>s+lT(c),0);
+  const gaLSum = chs.reduce((s,c)=>s+gaL(c),0), gaDSum = chs.reduce((s,c)=>s+gaD(c),0);
+
+  document.getElementById('kpis').innerHTML =
+    `<div class="kpi wide">
+      <div class="lb"><span class="dot" style="background:${CHC['블로그']}"></span>
+        블로그(공블) · ${CM.replace('-','년 ')}월</div>
+      <div class="two">
+        <div><div class="n">${F(pubCnt)}<small>건 발행</small></div>
+          <div class="c">누적 ${F(D.calendar.filter(e=>e.published).length)}건</div></div>
+        <div><div class="n">${F(mL('블로그'))}<small>건 상담</small></div>
+          <div class="c">누적 ${F(lT('블로그'))}건</div></div>
+      </div>${rate('블로그')}</div>` +
+    ['카페','체험단'].map(c => `<div class="kpi">
+      <div class="lb"><span class="dot" style="background:${CHC[c]}"></span>${c}</div>
+      <div class="v">${F(mL(c))}<small>상담</small></div>
+      <div class="x">누적 ${F(lT(c))}건</div>${rate(c)}</div>`).join('') +
+    `<div class="kpi"><div class="lb">당월 상담 합계</div>
+      <div class="v">${F(mSum)}<small>건</small></div>
+      <div class="x">누적 ${F(lSum)}건</div>
+      <div class="r">유입 ${F(gSum)} · 전환 <b>${cv(gaLSum, gSum)}</b>
+        <span class="sp">계약 <b>${F(gaDSum)}</b>건 · <b>${cv(gaDSum, gaLSum)}</b></span>
+        <span class="pr">${span}</span></div></div>`;
+
+  const L = (m,c) => (ld.monthly?.[m]||{})[c] || 0;
+  const Ls = m => chs.reduce((s,c)=>s+L(m,c),0);
+  const gaLast = (ga.lastDate || '').slice(0,7);
+  const V = m => chs.reduce((s,c)=>s+((ga.monthly?.[m]||{})[c]||0),0);
+  // GA 수집이 안 된 달은 0이 아니라 '없음'으로 끊는다
+  const Vp = m => (gaLast && m > gaLast) ? null : V(m);
+  const CV = { '블로그':'#b6a9e8', '카페':'#8fcfd8', '체험단':'#e3a9c4' };
+  const T10 = { font:{size:10}, color:'#6b7280' };
+  const GRD = { color:'#eef0f5', drawTicks:false };
+
+  /* 월별 ↔ 주별 — 버튼으로 바뀐다 */
+  const wk = ld.weekly || {};
+  const wkKeys = Object.keys(wk).sort();
+  const byWeek = MIX90 && wkKeys.length;
+  const keys = byWeek ? wkKeys : recent;
+  const val = (k,c) => byWeek ? (wk[k]?.[c] || 0) : L(k,c);
+  const sumOf = k => chs.reduce((s,c)=>s+val(k,c),0);
+  const label = k => byWeek
+    ? k.slice(5).replace('-','/')            // 2026-10-11 → 10/11
+    : k.slice(2).replace('-','.');           // 2026-10 → 26.10
+  document.getElementById('mixTitle').innerHTML = byWeek
+    ? `<span class="hl">최근 90일</span> 채널별 직접기여`
+    : `<span class="hl">최근 14개월</span> 채널별 직접기여`;
+  document.getElementById('mixNote').textContent = byWeek
+    ? `주 시작일(일요일) 기준 · 막대 위 숫자는 그 주 전체 · 중복·상담미진행 제외`
+    : `막대 위 숫자는 그 달 전체 · 중복·상담미진행 제외` +
+      (QLINE ? ` · 보라선=상담 희망 "네" · 주황선=상담결과 0.7 이상(0.7·0.7_CRM)` : '');
+  {  // 질 라인은 월별 집계만 있다
+    const qb = document.getElementById('qLineBtn');
+    if (qb){ qb.disabled = byWeek; qb.style.opacity = byWeek ? .4 : 1;
+      qb.title = byWeek ? '월별 보기에서만 쓸 수 있습니다' : ''; }
+  }
+
+  // 선 전용 축의 스케일 기준 — 두 선 중 큰 값
+  const qMax = Math.max(1, ...keys.map(k =>
+    Math.max(ld.moWant?.[k] ?? 0, ld.moHot?.[k] ?? 0)));
+
+  // 선 위에 값을 직접 적는다 — y2에 눈금이 없으니 숫자는 여기서 읽는다
+  const qLabel = {
+    id:'qLabel',
+    afterDatasetsDraw(c){
+      if (!QLINE || byWeek) return;
+      const ctx = c.ctx;
+      ctx.save();
+      ctx.font = '700 10px Pretendard, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      const lines = [];
+      c.data.datasets.forEach((ds, di) => {
+        if (ds.type === 'line') lines.push({ ds, meta: c.getDatasetMeta(di) });
+      });
+      lines.forEach(({ ds, meta }) => {
+        const up = ds.label.indexOf('희망') >= 0;   // 위아래로 갈라 적는다
+        const other = lines.find(l => l.ds !== ds);
+        meta.data.forEach((pt, i) => {
+          const v = ds.data[i];
+          if (!v) return;                            // 0은 적지 않는다
+          const op = other?.meta.data[i];
+          const near = op && Math.abs(op.y - pt.y) < 16;   // 두 선이 붙으면 더 벌린다
+          const dy = up ? (near ? -17 : -10) : (near ? 24 : 17);
+          ctx.lineWidth = 3; ctx.strokeStyle = '#fff';
+          ctx.strokeText(v, pt.x, pt.y + dy);
+          ctx.fillStyle = ds.borderColor;
+          ctx.fillText(v, pt.x, pt.y + dy);
+        });
+      });
+      ctx.restore();
+    }
+  };
+
+  // 막대 위 합계 + 선 위 알약 라벨 (ZMD와 같은 방식)
+  const topSum = {
+    id:'topSum',
+    afterDatasetsDraw(c){
+      const ctx = c.ctx, meta = c.getDatasetMeta(chs.length - 1);
+      ctx.save();
+      ctx.font = '700 11px Pretendard, sans-serif';
+      ctx.fillStyle = '#1a1d29'; ctx.textAlign = 'center';
+      meta.data.forEach((bar, i) => {
+        const v = sumOf(keys[i]); if (!v) return;
+        let top = bar.y;
+        for (let d = 0; d < chs.length; d++){
+          const b = c.getDatasetMeta(d).data[i];
+          if (b && b.y < top) top = b.y;
+        }
+        ctx.fillText(v.toLocaleString(), bar.x, top - 7);
+      });
+      ctx.restore();
+    }
+  };
+  document.getElementById('mixChart').innerHTML =
+    `<div style="height:`+(QLINE&&!byWeek?400:300)+`px"><canvas id="mixCanvas"></canvas></div>`;
+  if (window._mix) window._mix.destroy();
+  window._mix = new Chart(document.getElementById('mixCanvas'), {
+    data: {
+      labels: keys.map(label),
+      datasets: [
+        ...chs.map(c => ({
+          type:'bar', label:c, data:keys.map(k => val(k,c)),
+          backgroundColor:CV[c], borderRadius:3
+        })),
+        // 상담 안에서 실제로 쓸 만한 건이 얼마나 되는지 — 월별만 집계가 있다
+        ...(QLINE && !byWeek ? [
+          // 막대와 겹치지 않게 전용 축(y2)에 띄운다 — 높이는 추세용, 숫자는 점 위에 적는다
+          { type:'line', label:'상담 희망', data:keys.map(k => ld.moWant?.[k] ?? 0),
+            borderColor:'#b4a0f0', backgroundColor:'#b4a0f0', borderWidth:2,
+            pointRadius:3, pointHoverRadius:5, tension:.3, order:0, yAxisID:'y2' },
+          { type:'line', label:'상담결과 0.7 이상', data:keys.map(k => ld.moHot?.[k] ?? 0),
+            borderColor:'#f3c06a', backgroundColor:'#f3c06a', borderWidth:2,
+            borderDash:[5,3], pointRadius:3, pointHoverRadius:5, tension:.3,
+            order:0, yAxisID:'y2' }
+        ] : [])
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      layout:{ padding:{ top:30 } },
+      interaction:{ mode:'index', intersect:false },
+      plugins:{
+        legend:{ labels:{ boxWidth:9, boxHeight:9, font:{size:11}, usePointStyle:true } },
+        tooltip:{ callbacks:{ label: c => {
+          const ch = c.dataset.label, v = Math.round(c.parsed.y);
+          const det = (byWeek ? ld.weeklyInd : ld.monthlyInd)?.[keys[c.dataIndex]]?.[ch];
+          const s = v && det ? Object.entries(det).sort((a,b)=>b[1]-a[1])
+            .map(([k,n]) => `${k} ${n}`).join(' · ') : '';
+          return `${ch}: ${v.toLocaleString()}` + (s ? `  (${s})` : '');
+        } } }
+      },
+      scales:{
+        x:{ stacked:true, ticks:T10, grid:{display:false} },
+        y:{ stacked:true, ticks:{...T10, precision:0, maxTicksLimit:8},
+            grid:GRD, beginAtZero:true,
+            suggestedMax: Math.max(1, ...keys.map(sumOf)) * (QLINE && !byWeek ? 1.7 : 1.3),
+            title:{ display:true, text:'상담인입(건)', font:{size:10}, color:'#6b7280' } },
+        // 선 전용 축 — 막대와 겹치지 않게 위쪽에만 그린다(눈금은 숨기고 값은 점 위에)
+        y2:{ display:false, stacked:false,
+             min: -(qMax * 3.2), max: qMax * 1.35 }
+      }
+    },
+    plugins:[topSum,qLabel]
+  });
+
+  /* 최근 90일 — 업종 × 채널 */
+  const bi = ld.byInd90 || {};
+  const inds = Object.keys(bi);
+  const colSum = c => inds.reduce((s,i)=>s+(bi[i][c]||0), 0);
+  const allSum = inds.reduce((s,i)=>s+chs.reduce((t,c)=>t+(bi[i][c]||0),0), 0);
+  document.getElementById('mixNote2').innerHTML =
+    `${ld.d90From || ''} ~ ${D.asOf} · 중복·상담미진행 제외`
+    + (QLINE ? ` · 큰 숫자가 전체, 작은 숫자는 그중 상담 희망 · 0.7 이상` : '');
+  // 한 셀에 전체를 크게, 그 안의 질 지표는 작게 붙인다
+  const bq = ld.byInd90Q || {};
+  const q = (i,c,k) => bq[i]?.[c]?.[k] || 0;
+  const qSum = (c,k) => inds.reduce((s,i)=>s+q(i,c,k), 0);
+  const sub = (lab, v) =>
+    `<span class="sub"><span class="lab">${lab}</span>`
+    + `<i class="sv${v ? '' : ' z'}">${F(v)}</i></span>`;
+  // 질 지표는 「상담 질 보기」를 켰을 때만 — 평소엔 전체만 본다
+  const cell = (all, w, h, cls) => {
+    if (!all) return `<td class="gray${cls ? ' '+cls : ''}">0</td>`;
+    return `<td${cls ? ` class="${cls}"` : ''}><b>${F(all)}</b>`
+      + (QLINE ? sub('상담 희망', w) + sub('0.7 이상', h) : '') + `</td>`;
+  };
+  document.getElementById('mixTable').innerHTML =
+    `<thead><tr><th>업종</th>` +
+    chs.map(c=>`<th><span class="dot" style="background:${CHC[c]}"></span>${c}</th>`).join('') +
+    `<th class="bl">합계</th></tr></thead><tbody>` +
+    (inds.length ? inds.map(i => {
+      const t  = chs.reduce((s,c)=>s+(bi[i][c]||0), 0);
+      const tw = chs.reduce((s,c)=>s+q(i,c,'want'), 0);
+      const th2 = chs.reduce((s,c)=>s+q(i,c,'hot'), 0);
+      return `<tr><td>${esc(i)}</td>` +
+        chs.map(c => cell(bi[i][c], q(i,c,'want'), q(i,c,'hot'))).join('') +
+        cell(t, tw, th2, 'bl') + `</tr>`;
+    }).join('') : `<tr><td colspan="5" class="gray">90일 안에 상담이 없습니다</td></tr>`) +
+    /* 합계 행에 올리면 그 90일 동안 성사된 계약을 풀어서 보여준다 */
+    `<tr class="sum" title="${esc(dealTip(ld))}"><td>합계 <span class="q">계약</span></td>` +
+    chs.map(c => cell(colSum(c), qSum(c,'want'), qSum(c,'hot'))).join('') +
+    cell(allSum, chs.reduce((s,c)=>s+qSum(c,'want'),0),
+                 chs.reduce((s,c)=>s+qSum(c,'hot'),0), 'bl') + `</tr></tbody>`;
+
+  const posts = Object.entries(ld.byPost||{})
+    .map(([no,v]) => ({ no, ...v, e: D.calendar.find(x=>x.no===no) }))
+    .filter(x => x.e && (x.r90||0) > 0)   // 0건은 아래 '한때 기여했던' 표로 넘긴다
+    .sort((a,b) => (b.r90||0) - (a.r90||0) || b.total - a.total);
+  document.getElementById('postNote').textContent =
+    `${posts.length}건 · 최근 90일에 상담이 붙은 글만 · utm_content의 글번호(logNo) 또는 발행일 기준`;
+  document.getElementById('postTable').innerHTML =
+    `<thead><tr><th>글</th><th>7일</th><th>30일</th><th>90일</th><th>누적</th>
+      <th>발행일</th><th>경과</th></tr></thead><tbody>` +
+    posts.map(x => {
+      const days = Math.floor((new Date(D.asOf)-new Date(x.e.date))/86400000);
+      return `<tr data-no="${x.no}"><td style="max-width:420px;overflow:hidden;text-overflow:ellipsis">
+        ${esc(x.e.title||x.no)}</td>
+        <td class="gray">${F(x.d7)}</td><td class="gray">${F(x.d30)}</td>
+        <td class="gray">${F(x.r90)}</td><td><b>${F(x.total)}</b></td>
+        <td class="gray">${x.e.date}</td><td class="gray">${days}일</td></tr>`;
+    }).join('') + `</tbody>`;
+
+  // 91~360일엔 상담이 붙었는데 최근 90일엔 0인 글 — 위 표와 겹치지 않는다
+  const cold = Object.entries(ld.byPost||{})
+    .map(([no,v]) => ({ no, ...v, e: D.calendar.find(x=>x.no===no) }))
+    .filter(x => x.e && (x.prev||0) > 0 && !(x.r90||0))
+    .sort((a,b) => (b.prev||0) - (a.prev||0) || b.total - a.total);
+  document.getElementById('coldNote').textContent =
+    `${cold.length}건 · ${ld.prevFrom||''} ~ ${ld.prevTo||''} 구간엔 상담이 붙었는데 최근 90일은 0건 · 그 구간 상담 많은 순`;
+  document.getElementById('coldTable').innerHTML = cold.length
+    ? `<thead><tr><th>글</th><th>91~360일</th><th>최근 90일</th><th>누적</th>
+        <th>마지막 상담</th><th>발행일</th></tr></thead><tbody>` +
+      cold.map(x => `<tr data-no="${x.no}"><td style="max-width:420px;overflow:hidden;text-overflow:ellipsis">
+        ${esc(x.e.title||x.no)}</td>
+        <td><b>${F(x.prev)}</b></td><td class="gray">0</td>
+        <td class="gray">${F(x.total)}</td>
+        <td class="gray">${x.last||'-'}</td><td class="gray">${x.e.date}</td></tr>`).join('')
+      + `</tbody>`
+    : `<tbody><tr><td class="empty">해당하는 글이 없습니다</td></tr></tbody>`;
+
+  document.querySelectorAll('#postTable tbody tr[data-no],#coldTable tbody tr[data-no]')
+    .forEach(tr => tr.onclick = () => openSheet(tr.dataset.no));
+}
+
+/* ── 키워드 ── */
+function drawKw(){
+  if (!KW || !KW.used?.length){
+    document.getElementById('kwTable').outerHTML =
+      `<div class="empty">검색량을 아직 모으지 않았습니다.<br>
+       <code>python keywords.py --refresh</code></div>`;
+    document.getElementById('kwRec').outerHTML = `<div class="empty">—</div>`;
+    return;
+  }
+  const c = KW.counts || {};
+  const _note = () => document.getElementById('kwNote').textContent =
+    `${scoped.length}개 · 검색광고 월 검색량 · 90일은 데이터랩 비율로 환산 · 공블 제목에 마지막으로 쓴 날`;
+  setTimeout(_note, 0);
+  const scoped = KW.used.filter(r => kwScope === 'all' || r.core);
+  const sc = {};
+  scoped.forEach(r => sc[r.tier] = (sc[r.tier]||0) + 1);
+  const nCore = KW.used.filter(r => r.core).length;
+
+  document.getElementById('kwScopeBtn').innerHTML =
+    `<button class="${kwScope==='core'?'on':''}" data-s="core" title="업종 키워드만 ${nCore}개">main</button>
+     <button class="${kwScope==='all'?'on':''}" data-s="all" title="전부 ${KW.used.length}개">all</button>`;
+  document.querySelectorAll('#kwScopeBtn button').forEach(b =>
+    b.onclick = () => { kwScope = b.dataset.s; kwTier = 'all'; drawKw(); });
+
+  document.getElementById('kwFilter').innerHTML =
+    [['all','전체',scoped.length],['recent','최근',sc.recent||0],
+     ['m3','3개월',sc.m3||0],['m6','6개월',sc.m6||0],['y1','1년',sc.y1||0]]
+    .map(([k,lb,n]) => `<button class="btn${kwTier===k?' on':''}" data-t="${k}">
+      ${lb} ${n}개</button>`).join('');
+  document.querySelectorAll('#kwFilter .btn[data-t]').forEach(b =>
+    b.onclick = () => { kwTier = b.dataset.t; drawKw(); });
+  const rows = scoped.filter(r => kwTier === 'all' || r.tier === kwTier);
+  document.getElementById('kwTable').innerHTML =
+    `<thead><tr><th>키워드</th><th>월 검색량</th><th>90일</th>
+      <th>경쟁</th><th>마지막 사용</th><th>안 쓴 기간</th><th>상태</th></tr></thead><tbody>` +
+    rows.map(r => {
+      const [lb, cl] = TIER[r.tier];
+      const dim = r.tier === 'recent' ? '' : ' class="gray"';
+      const op = r.tier === 'y1' ? ' style="opacity:.6"' : (r.tier === 'm6' ? ' style="opacity:.78"' : '');
+      const gap = r.gap < 0 ? `<span class="gray">예정</span>` : `${r.gap}일`;
+      return `<tr${op}><td${dim}>${esc(r.kw)}</td><td${dim}><b>${F(r.vol)}</b></td>
+        <td${dim}>${d90(r)}</td>
+        <td${dim}>${esc(r.comp||'-')}</td><td${dim}>${ymd(r.last)}</td>
+        <td${dim}>${gap}</td>
+        <td><span class="pill ${cl}">${lb}</span></td></tr>`;
+    }).join('') + `</tbody>`;
+
+  document.getElementById('kwRec').innerHTML =
+    `<thead><tr><th>키워드</th><th>월 검색량</th><th>90일</th><th>경쟁</th></tr></thead><tbody>` +
+    (KW.recommend||[]).map(r => `<tr><td>${esc(r.kw)}</td>
+      <td><b>${F(r.vol)}</b></td><td class="gray">${d90(r)}</td>
+      <td class="gray">${esc(r.comp||'-')}</td></tr>`).join('') +
+    `</tbody>`;
+}
+
+/* 90일 — 데이터랩이 못 잡아 월 실측으로 추정한 건 ~ 를 붙인다 */
+function d90(r){ return r.d90 ? (r.est ? '~' : '') + F(r.d90) : '-'; }
+function ymd(s){ return s ? s.replace(/-/g,'').slice(2) : '-'; }
+function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+</script>
+<script>
+/* 안쪽 높이를 바깥 대시보드에 알려 스크롤이 두 겹 생기지 않게 한다 */
+(function(){ if (parent === window) return;
+  const send = () => parent.postMessage({ zmdHeight: document.documentElement.scrollHeight }, "*");
+  new ResizeObserver(send).observe(document.body);
+  document.addEventListener("click", () => setTimeout(send, 60), true);
+  window.addEventListener("load", () => setTimeout(send, 200));
+  setTimeout(send, 400); setTimeout(send, 1200);
+})();
+</script>
+</body>
+</html>

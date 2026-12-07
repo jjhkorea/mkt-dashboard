@@ -418,11 +418,11 @@ function render(){
         <br><span class="muted">상담인입은 다 들어와 있습니다. 광고·GA를 채운 뒤 다시 뽑아야 CPA·전환율을 쓸 수 있습니다.</span></div>`;
     })()}
     <div class="tabs">
-      ${[['day','주간 요약'],['all','전체'],['consult','상담인입'],['ad','광고'],['ga','공홈 GA']]
+      ${[['day','주간 요약'],['all','전체'],['consult','상담인입'],['ad','광고'],['content','콘텐츠'],['ga','공홈 GA']]
         .map(([k,v]) => `<button class="${TAB===k?'on':''}" onclick="go('${k}')">${v}</button>`).join('')}
     </div>
     <div id="body"></div>`;
-  ({consult:vConsult, ad:vAd, ga:vGa, day:vDay, all:vAll})[TAB]();
+  ({consult:vConsult, ad:vAd, ga:vGa, day:vDay, all:vAll, content:vContent})[TAB]();
 }
 function go(t){ TAB = t; render(); window.scrollTo(0, 0); }
 
@@ -1948,6 +1948,24 @@ function vFunnel() {
   </div>`;
 }
 /* ── FUNNEL END ── */
+
+/* ── 콘텐츠 : 공블 캘린더와 성과 ──────────────────────────────
+   공블 쪽은 갱신하는 손이 따로라 한 파일로 합치지 않고 틀(iframe)로 띄운다.
+   안쪽이 제 높이를 알려주므로 스크롤은 한 겹만 생긴다. */
+function vContent() {
+  document.getElementById('body').innerHTML = `
+  <div class="hint">📝 공식블로그에 쓴 글과, 그 글로 들어온 상담입니다.
+    <span class="muted">이 화면만 따로 갱신됩니다 — 날짜는 아래 표시를 보세요.</span></div>
+  <iframe id="cfr" src="content/index.html" title="공블 캘린더·콘텐츠 성과"
+    style="width:100%;border:0;height:1400px;display:block;background:transparent"></iframe>`;
+}
+window.addEventListener('message', function (e) {
+  const h = e.data && e.data.zmdHeight;
+  if (!h) return;
+  const f = document.getElementById('cfr');
+  if (f) f.style.height = Math.max(600, h + 24) + 'px';
+});
+/* ── CONTENT END ── */
 
 /* ── 3. 공홈 GA ── */
 let GA_PAGE = null;
