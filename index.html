@@ -36,6 +36,18 @@ h1{font-size:20px;margin:0 0 2px}
 .seg button{border:0;background:transparent;border-radius:999px;padding:5px 13px;font-size:12px;
   cursor:pointer;color:var(--dim);font-weight:600}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.per{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.per .seg{margin-bottom:0}
+.per select{border:1px solid var(--line);background:var(--card);border-radius:8px;
+  padding:6px 9px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;max-width:260px}
+.per .nav{border:1px solid var(--line);background:var(--card);border-radius:8px;
+  width:28px;height:28px;padding:0;cursor:pointer;color:var(--dim);font-size:15px;line-height:1}
+.per .nav:disabled{opacity:.3;cursor:default}
+.per label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dim);cursor:pointer}
+.per label input{cursor:pointer}
+.per .rng{font-size:12px;color:var(--dim)}
+.per .warn{font-size:12px;color:#b45309}
+.fnpv{font-size:11px;color:var(--dim);margin-top:3px}
 
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:14px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -1246,15 +1258,24 @@ function kwBody(rows, mode, note){
 }
 
 /* 상담인입 순 기간: 기본은 마감 주차 1주. KWD 주차 i = D.W 인덱스 (둘 다 2026-01-05 주부터) */
-let KW_PER = null;
-function setKwPer(v){ KW_PER = v; vAd(); }
-const kwPerKey = () => KW_PER || ('w' + D.li);
-function kwRange(p){
-  const li = D.li; p = p || kwPerKey();
-  if (p[0] === 'w') { const i = +p.slice(1); return [i, i]; }
-  if (p === 'r4') return [Math.max(0, li - 3), li];
-  if (p === 'r12') return [Math.max(0, li - 11), li];
-  return [0, li];
+/* 옛 이름 두 개는 주차별 표 머리글이 아직 쓴다 — 공통 고르개로 넘긴다 */
+function setKwPer(v){ const p = PER.kw; p.u = 'w'; p.n = 1; p.e = +String(v).slice(1); vAd(); }
+const kwPerKey = () => (PER.kw.u === 'w' && PER.kw.n === 1) ? 'w' + perEnd('kw') : '';
+
+/* 기간은 퍼널과 같은 고르개(PER.kw)가 정한다.
+   키워드는 주 단위로만 쌓여 있어서, 달을 고르면 그 달에 시작한 주차들로 묶는다.
+   키워드 기록은 올해치뿐이라 작년 달을 고르면 빈 범위가 나온다. */
+function kwRange(){
+  const ix = perIdx('kw');
+  if (PER.kw.u === 'w') return ix;
+  const MS = perMons().slice(ix[0], ix[1] + 1);
+  let a = -1, b = -2;
+  for (let i = 0; i <= D.li; i++){
+    if (MS.indexOf(ymd(D.W[i]).slice(0, 7)) < 0) continue;
+    if (a < 0) a = i;
+    b = i;
+  }
+  return a < 0 ? [0, -1] : [a, b];
 }
 /* 기간 [a,b] 안에 상담이 있는 키워드만, 그 기간 광고 지표를 붙여서 */
 function kwCvRows(a, b){
@@ -1455,12 +1476,8 @@ function kwTable(){
     const { x: nx, nk } = kwExpCount(a, b);
     const kwCv = rows.reduce((s, r) => s + r.cv, 0);
     let nv = 0; for (let i = a; i <= b; i++) nv += (C.ch['네이버'] || [])[i] || 0;
-    const sel = `<select onchange="setKwPer(this.value)" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;margin:0 0 10px 6px">
-      ${[['r4','최근 4주'],['r12','최근 12주'],['ytd','올해 전체']].map(([k,v]) =>
-        `<option value="${k}" ${kwPerKey()===k?'selected':''}>${v} (${wl(kwRange(k)[0])} ~ ${wl(li)})</option>`).join('')}
-      <optgroup label="주차별">${W.slice(0, li + 1).map((w, i) => i).reverse().map(i =>
-        `<option value="w${i}" ${kwPerKey()==='w'+i?'selected':''}>${wl(i)} (${ymd(W[i]).slice(5)} ~ ${ymd(W[i]+6).slice(5)})</option>`).join('')}</optgroup>
-    </select>`;
+    const sel = perBar('kw');
+    if (a > b) return seg + sel + `<div class="note">고르신 기간에는 키워드 기록이 없습니다. 키워드는 올해치(1/5주~)부터 쌓여 있습니다.</div>`;
     const per = `<div class="note" style="margin-top:8px">※ 기간 <b>${a === b ? wl(a) : wl(a) + ' ~ ' + wl(b)}</b> ·
       네이버 상담인입 ${nf(nv)}건 중 SA·브랜드검색 ${nf(kwCv + nx + nk)}건 = 등록 키워드 <b>${nf(kwCv)}</b>건(이 표)
       + 확장 검색어 <b>${nf(nx)}</b>건 + 검색어 미확인 <b>${nf(nk)}</b>건(둘은 아래 '확장 검색어'에 따로)
@@ -1468,7 +1485,7 @@ function kwTable(){
       ※ 상담은 <b>utm_term</b>으로 붙입니다(utm_campaign 오태깅과 무관). 키워드가 여러 캠페인에 걸려 있으면 캠페인을 묶어 한 줄로 적습니다.
       구글 검색광고 상담은 키워드가 같아도 넣지 않습니다. <b>제로아이즈</b> 등 브랜드 검색은 광고가 새로 만든 수요가 아닌 점을 감안해서 보세요.</div>`;
     setTimeout(kwTrendDraw, 0);                     // 표가 DOM에 붙은 뒤 차트를 그린다
-    return `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:0 6px">${seg}${sel}</div>` + kwBody(rows, 'cv', per)
+    return seg + sel + kwBody(rows, 'cv', per)
       + kwExpBlock(a, b) + `<div id="kwtrend" style="margin-top:6px"></div>` + kwMatrix();
   }
   const rows = _kwRows(W[li]).map(r=>({...r, cv:0})).sort((a,b)=>b.ck-a.ck).slice(0,20);
@@ -1791,22 +1808,105 @@ function vGaSec() {
 
 /* ── GASEC END ── */
 
+/* ── 기간 고르개 : 달과 주를 한 자리에서 ──────────────────────
+   퍼널과 네이버 SA 키워드가 같이 쓴다. 화면마다 상태를 따로 둔다.
+     u   달이냐 주냐 ('m' | 'w')
+     n   몇 칸을 묶어 보나
+     e   끝 칸 (널이면 맨 끝)
+     cmp 앞 기간과 견줄지
+   주 숫자는 올해치(1/5주~)만 있고, 달 숫자는 작년 11월부터 있다. */
+const PER = {
+  fn: { u:'m', n:6, e:null, cmp:false },
+  kw: { u:'w', n:1, e:null, cmp:false }
+};
+const PER_DRAW = { fn: () => vFunnel(), kw: () => vAd() };
+
+const perMons = () => Object.keys(MON).filter(m => MON[m]).sort();
+const perLen  = k => PER[k].u === 'm' ? perMons().length : D.li + 1;
+const perEnd  = k => { const p = PER[k], mx = perLen(k) - 1;
+  return p.e == null ? mx : Math.max(0, Math.min(mx, p.e)); };
+/* 지금 고른 칸 [a,b] */
+const perIdx  = k => { const b = perEnd(k); return [Math.max(0, b - PER[k].n + 1), b]; };
+/* 바로 앞 같은 길이의 칸 — 더 올라갈 데가 없으면 널 */
+const perBack = k => { const a = perIdx(k)[0];
+  return a <= 0 ? null : [Math.max(0, a - PER[k].n), a - 1]; };
+
+const perOne  = (k, i) => PER[k].u === 'm'
+  ? (perMons()[i] || '').slice(2).replace('-', '.')
+  : md(D.W[i]) + '주';
+const perSpan = (k, a, b) => a === b ? perOne(k, a) : perOne(k, a) + ' ~ ' + perOne(k, b);
+const perUnit = k => PER[k].u === 'm' ? '달' : '주';
+
+function perU(k, u) { const p = PER[k]; if (p.u === u) return;
+  p.u = u; p.n = (u === 'm' ? 6 : 4); p.e = null; p.cmp = false; PER_DRAW[k](); }
+function perSel(k, v) { const p = PER[k];
+  if (v[0] === 'n') { p.n = +v.slice(1); p.e = null; }
+  else { p.e = +v.slice(1); p.n = 1; }
+  PER_DRAW[k](); }
+function perMove(k, d) { const p = PER[k], mx = perLen(k) - 1;
+  p.e = Math.min(mx, Math.max(p.n - 1, perEnd(k) + d * p.n)); PER_DRAW[k](); }
+function perCmp(k, on) { PER[k].cmp = on; PER_DRAW[k](); }
+
+/* 고른 기간과 앞 기간을 견준 꼬리표 */
+function perDlt(k, f) {
+  if (!PER[k].cmp) return '';
+  const bk = perBack(k); if (!bk) return '<span class="dq">앞이 없음</span>';
+  const a = f(perIdx(k)), b = f(bk);
+  if (!b) return '<span class="dq">—</span>';
+  const r = Math.round((a - b) / b * 100);
+  if (Math.abs(r) < 3) return '<span class="dq">그대로</span>';
+  return '<span class="' + (r > 0 ? 'dup' : 'ddn') + '">' + (r > 0 ? '▲' : '▼') + Math.abs(r) + '%</span>';
+}
+
+/* 고르개 막대. tail 에 넣은 글은 오른쪽 끝에 붙는다 */
+function perBar(k, tail) {
+  const p = PER[k], ix = perIdx(k), a = ix[0], b = ix[1];
+  const len = perLen(k), mx = len - 1;
+  const PRE = p.u === 'm'
+    ? [[1,'이번 달'],[3,'최근 3개월'],[6,'최근 6개월'],[12,'최근 12개월'],[len,'전체']]
+    : [[1,'이번 주'],[4,'최근 4주'],[12,'최근 12주'],[len,'올해 전체']];
+  const sel = '<select onchange="perSel(\'' + k + '\',this.value)">'
+    + PRE.map(pr => { const n = Math.min(pr[0], len), st = Math.max(0, mx - n + 1);
+        return '<option value="n' + n + '"' + (p.e == null && p.n === n ? ' selected' : '') + '>'
+          + pr[1] + (n > 1 ? ' (' + perSpan(k, st, mx) + ')' : '') + '</option>'; }).join('')
+    + '<optgroup label="' + perUnit(k) + ' 하나씩">'
+    + Array.from({ length: len }, (_, i) => mx - i).map(i =>
+        '<option value="e' + i + '"' + (p.e === i && p.n === 1 ? ' selected' : '') + '>'
+          + perOne(k, i) + '</option>').join('')
+    + '</optgroup></select>';
+  const bk = perBack(k);
+  return '<div class="per">'
+    + '<span class="seg">' + [['m','달'],['w','주']].map(u =>
+        '<button class="' + (p.u === u[0] ? 'on' : '') + '" onclick="perU(\'' + k + '\',\'' + u[0] + '\')">'
+          + u[1] + '</button>').join('') + '</span>'
+    + sel
+    + '<button class="nav" onclick="perMove(\'' + k + '\',-1)"' + (a <= 0 ? ' disabled' : '') + ' title="앞으로">‹</button>'
+    + '<button class="nav" onclick="perMove(\'' + k + '\',1)"' + (b >= mx ? ' disabled' : '') + ' title="뒤로">›</button>'
+    + '<label><input type="checkbox" onchange="perCmp(\'' + k + '\',this.checked)"'
+      + (p.cmp ? ' checked' : '') + '>앞 기간과 견주기</label>'
+    + '<span class="rng">' + perSpan(k, a, b)
+      + (p.cmp ? (bk ? ' <span class="muted">↔ ' + perSpan(k, bk[0], bk[1]) + '</span>' : ' <span class="warn">앞 기간이 없습니다</span>') : '')
+      + (tail || '') + '</span>'
+    + '</div>';
+}
+/* ── PER END ── */
+
 /* ── 퍼널 : 광고 노출부터 계약까지 한 줄로 ──────────────────
-   월 단위로 본다 (계약이 월별로만 잡혀서).
+   달로도 주로도 본다. 계약만 날짜가 안 남아 달로 볼 때만 올린다.
    막대 폭은 눈으로 견주라고 완만하게 눌러 그린 것이고, 진짜 숫자는 막대 안에 쓴다.
    광고로 들어온 몫은 보라, 광고 아닌 몫은 회색. 나눌 수 없는 단계는 한 가지 색으로 둔다. */
-let FN_N = 6;
-function setFnN(n) { FN_N = n; vFunnel(); }
-
-const fnMonths = () => Object.keys(MON).filter(m => MON[m]).sort();
-function fnPick(n) { const all = fnMonths(); return all.slice(Math.max(0, all.length - n)); }
-const fnSum = (ms, f) => ms.reduce((s, m) => s + (f(MON[m] || {}, CT[m] || {}) || 0), 0);
-const fnSeries = f => fnMonths().map(m => f(MON[m] || {}, CT[m] || {}) || 0);
 const fnM = x => x.slice(2).replace('-', '.');
-const fnLabel = ms => ms.length === 1 ? fnM(ms[0]) : fnM(ms[0]) + ' ~ ' + fnM(ms[ms.length - 1]);
+
+/* 주로 볼 때 꺼내는 법 — 달의 f 와 짝이다 */
+const wkS   = (arr, a, b) => { let t = 0; for (let i = a; i <= b; i++) t += (arr || [])[i] || 0; return t; };
+const wkAd  = (kk, a, b) => AD_CH.reduce((t, c) => t + wkS((D.A.ch[c] || {})[kk], a, b), 0);
+const wkChA = (a, b) => AD_CH.reduce((t, c) => t + wkS(D.C.ch[c], a, b), 0);
+
+const PURPLE = '#7c3aed', GRAY = '#b9c0cf';
 
 /* 상담은 채널이 남아 있어 광고와 그 밖을 가를 수 있다.
-   상담희망·0.7 도 채널별로 들어오므로 끝까지 가른다. 계약만 채널이 안 남아 못 가른다. */
+   달 집계에는 상담희망·0.7 도 채널별로 들어와 끝까지 가른다.
+   주 집계에는 상담 신청만 채널이 남아 있다. 계약은 어느 쪽도 못 가른다. */
 const fnCh  = (o, k) => AD_CH.reduce((s, c) => s + ((o[k] || {})[c] || 0), 0);
 const fnAd  = o => fnCh(o, 'ch');
 const fnNat = o => (o.tot || 0) - fnAd(o);
@@ -1815,30 +1915,40 @@ const fnHaNat = o => (o.ha || 0) - fnHaAd(o);
 const fnO7Ad  = o => fnCh(o, 'chO7');
 const fnO7Nat = o => (o.o7 || 0) - fnO7Ad(o);
 
-const PURPLE = '#7c3aed', GRAY = '#b9c0cf';
-
-/* 단계 — 위에서 아래로.  split 이 있으면 보라/회색 두 토막으로 쪼갠다 */
+/* 단계 — 위에서 아래로
+     f       달에서 꺼내는 법
+     w       주에서 꺼내는 법 (없으면 주로 볼 때 그 단계를 뺀다)
+     split·sk  달에서 광고·자연으로 가르는 법
+     wsplit  주에서 가르는 법 */
 const FN_STEPS = [
-  { k:'imp', nm:'광고 노출',  un:'회', c:'#c4b5fd', f:o => (o.ad || {}).imp, note:'네이버·구글·당근' },
-  { k:'clk', nm:'광고 클릭',  un:'번', c:'#a78bfa', f:o => (o.ad || {}).clk, note:'눌러서 들어온 수' },
-  { k:'pv',  nm:'공홈 방문',  un:'명', c:'#9ca8bd', f:o => (o.ga || {}).pv, note:'광고+자연 모두' },
-  { k:'tot', nm:'상담 신청',  un:'건', c:PURPLE, f:o => o.tot, split:[fnAd, fnNat], sk:'ch', note:'중복·테스트 뺀 수' },
-  { k:'ha',  nm:'상담희망',   un:'건', c:PURPLE, f:o => o.ha, split:[fnHaAd, fnHaNat], sk:'chHa', note:'상담 받겠다고 한 건' },
-  { k:'o7',  nm:'0.7↑ 가망',  un:'건', c:PURPLE, f:o => o.o7, split:[fnO7Ad, fnO7Nat], sk:'chO7', note:'영업이 가망으로 본 건' },
-  { k:'ct',  nm:'계약',       un:'건', c:'#4c1d95', f:(o, c) => c.n,
-    note:'계약서를 쓴 수 · 경로가 안 남아 못 가름' }
+  { k:'imp', nm:'광고 노출', un:'회', c:'#c4b5fd', note:'네이버·구글·당근',
+    f:o => (o.ad || {}).imp, w:(a,b) => wkAd('imp', a, b) },
+  { k:'clk', nm:'광고 클릭', un:'번', c:'#a78bfa', note:'눌러서 들어온 수',
+    f:o => (o.ad || {}).clk, w:(a,b) => wkAd('clk', a, b) },
+  { k:'pv', nm:'공홈 방문', un:'명', c:'#9ca8bd', note:'광고+자연 모두',
+    f:o => (o.ga || {}).pv, w:(a,b) => wkS(D.G.tot.pv, a, b) },
+  { k:'tot', nm:'상담 신청', un:'건', c:PURPLE, note:'중복·테스트 뺀 수',
+    f:o => o.tot, w:(a,b) => wkS(D.C.tot, a, b),
+    split:[fnAd, fnNat], sk:'ch',
+    wsplit:[(a,b) => wkChA(a,b), (a,b) => wkS(D.C.tot,a,b) - wkChA(a,b)] },
+  { k:'ha', nm:'상담희망', un:'건', c:PURPLE, note:'상담 받겠다고 한 건',
+    f:o => o.ha, w:(a,b) => wkS(D.C.ha, a, b), split:[fnHaAd, fnHaNat], sk:'chHa' },
+  { k:'o7', nm:'0.7↑ 가망', un:'건', c:PURPLE, note:'영업이 가망으로 본 건',
+    f:o => o.o7, w:(a,b) => wkS(D.C.o7, a, b), split:[fnO7Ad, fnO7Nat], sk:'chO7' },
+  { k:'ct', nm:'계약', un:'건', c:'#4c1d95',
+    note:'계약서를 쓴 수 · 경로가 안 남아 못 가름', f:(o, c) => c.n }
 ];
 
 function fnGap(prev, cur, pk, ck) {
   if (!prev || !cur) return '';
-  if (pk === 'imp') return `1만 번 보여 <b>${(cur / prev * 10000).toFixed(0)}번</b> 클릭`;
+  if (pk === 'imp') return '1만 번 보여 <b>' + (cur / prev * 10000).toFixed(0) + '번</b> 클릭';
   if (pk === 'clk') { const r = Math.round(cur / prev * 100);
-    return `방문이 <b>${r >= 100 ? (r - 100) + '% 더 많음' : (100 - r) + '% 적음'}</b>` +
-      ` <span class="muted">· 자연 유입이 더해짐</span>`; }
-  if (pk === 'pv') return `100명 중 <b>${(cur / prev * 100).toFixed(1)}명</b> 신청`;
-  if (ck === 'ct') return `가망 대비 <b>${Math.round(cur / prev * 100)}%</b>` +
-    ` <span class="muted">· 계약은 한두 달 뒤라 같은 달 비교는 아님</span>`;
-  return `<b>${Math.round(cur / prev * 100)}%</b> 넘어옴`;
+    return '방문이 <b>' + (r >= 100 ? (r - 100) + '% 더 많음' : (100 - r) + '% 적음') + '</b>'
+      + ' <span class="muted">· 자연 유입이 더해짐</span>'; }
+  if (pk === 'pv') return '100명 중 <b>' + (cur / prev * 100).toFixed(1) + '명</b> 신청';
+  if (ck === 'ct') return '가망 대비 <b>' + Math.round(cur / prev * 100) + '%</b>'
+    + ' <span class="muted">· 계약은 한두 달 뒤라 같은 달 비교는 아님</span>';
+  return '<b>' + Math.round(cur / prev * 100) + '%</b> 넘어옴';
 }
 
 function fnSpark(arr, color, n) {
@@ -1846,129 +1956,163 @@ function fnSpark(arr, color, n) {
   const len = arr.length, mx = Math.max.apply(null, arr.concat([1]));
   const pts = arr.map((v, i) => (i / (len - 1) * 100).toFixed(1) + ',' + (24 - (v || 0) / mx * 21).toFixed(1)).join(' ');
   const x0 = ((len - n) / (len - 1) * 100).toFixed(1);
-  return `<svg class="spk" viewBox="0 0 100 26" preserveAspectRatio="none">
-    <rect x="${x0}" y="0" width="${(100 - x0).toFixed(1)}" height="26" fill="${color}" opacity=".12"/>
-    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6"
-      vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
-}
-function fnDlt(ms, f) {
-  const all = fnMonths(), i0 = all.length - ms.length;
-  const prev = all.slice(Math.max(0, i0 - ms.length), i0);
-  if (!prev.length) return '';
-  const a = fnSum(ms, f), b = fnSum(prev, f);
-  if (!b) return '<span class="dq">—</span>';
-  const r = Math.round((a - b) / b * 100);
-  if (Math.abs(r) < 3) return '<span class="dq">그대로</span>';
-  return `<span class="${r > 0 ? 'dup' : 'ddn'}">${r > 0 ? '▲' : '▼'}${Math.abs(r)}%</span>`;
+  return '<svg class="spk" viewBox="0 0 100 26" preserveAspectRatio="none">'
+    + '<rect x="' + x0 + '" y="0" width="' + (100 - x0).toFixed(1) + '" height="26" fill="' + color + '" opacity=".12"/>'
+    + '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.6"'
+    + ' vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
 }
 
 function vFunnel() {
-  const ms = fnPick(FN_N), all = fnMonths();
-  const V = FN_STEPS.map(s => ({ ...s, v: fnSum(ms, s.f) }));
+  const p = PER.fn, isW = p.u === 'w';
+  const ix = perIdx('fn'), a = ix[0], b = ix[1];
+  const MS = perMons(), nSel = b - a + 1;
+
+  /* 한 단계의 값. r 을 주면 그 범위로 */
+  const val = (st, r) => { const q = r || [a, b];
+    if (isW) return st.w ? st.w(q[0], q[1]) : null;
+    return MS.slice(q[0], q[1] + 1).reduce((s, m) => s + (st.f(MON[m] || {}, CT[m] || {}) || 0), 0); };
+  /* 단계가 아닌 값(광고비·계약금액 등) */
+  const sum = (fm, fw, r) => { const q = r || [a, b];
+    if (isW) return fw ? fw(q[0], q[1]) : 0;
+    return MS.slice(q[0], q[1] + 1).reduce((s, m) => s + (fm(MON[m] || {}, CT[m] || {}) || 0), 0); };
+
+  /* 주로 볼 때는 계약을 올리지 않는다 — 계약에 날짜가 없어 주로 가를 수 없다 */
+  const STEPS = isW ? FN_STEPS.filter(x => x.w) : FN_STEPS;
+  const V = STEPS.map(st => ({ ...st, v: val(st) }));
   const top = V[0].v || 1;
-  const amt = fnSum(ms, (o, c) => c.amt), cost = fnSum(ms, o => (o.ad || {}).cost);
-  const lastM = ms[ms.length - 1], ctLast = (CT[lastM] || {}).n || 0;
-  const cols = fnPick(Math.max(FN_N, 6));
-  const adCv = fnSum(ms, fnAd), natCv = fnSum(ms, fnNat);
+  const iTot = V.findIndex(x => x.k === 'tot');
+  const iCt  = V.findIndex(x => x.k === 'ct');
 
-  const row = (s, i) => {
-    const w = s.v ? Math.max(7, Math.round(Math.pow(s.v / top, 0.19) * 100)) : 7;
-    let inner;
-    /* 한 달이라도 채널이 안 남아 있으면 가르지 않고 한 색으로 둔다 */
-    if (s.split && s.v && ms.every(m => (MON[m] || {})[s.sk])) {
-      const a = fnSum(ms, s.split[0]), b = fnSum(ms, s.split[1]);
-      inner = `<div class="fnseg" style="width:${w}%">
-        <div class="fnp" style="flex:${a};background:${PURPLE}">${a / s.v > .25 ? `<b>${nf(a)}</b>` : ''}</div>
-        <div class="fnp" style="flex:${b};background:${GRAY}">${b / s.v > .25 ? `<b>${nf(b)}</b>` : ''}</div>
-      </div>`;
+  const cost = sum(o => (o.ad || {}).cost, (x, y) => wkAd('cost', x, y));
+  const amt  = isW ? 0 : sum((o, c) => c.amt);
+  const adCv = sum(fnAd, (x, y) => wkChA(x, y));
+  const bk   = perBack('fn');
+
+  /* 앞 기간과 견준 꼬리표 — 늘 보여준다 */
+  const dlt = st => { if (!bk) return '';
+    const x = val(st, [a, b]), y = val(st, bk);
+    if (!y) return '<span class="dq">—</span>';
+    const r = Math.round((x - y) / y * 100);
+    if (Math.abs(r) < 3) return '<span class="dq">그대로</span>';
+    return '<span class="' + (r > 0 ? 'dup' : 'ddn') + '">' + (r > 0 ? '▲' : '▼') + Math.abs(r) + '%</span>'; };
+
+  const row = (st, i) => {
+    const w = st.v ? Math.max(7, Math.round(Math.pow(st.v / top, 0.19) * 100)) : 7;
+    let inner, cut = null;
+    if (isW && st.wsplit && st.v) cut = [st.wsplit[0](a, b), st.wsplit[1](a, b)];
+    else if (!isW && st.split && st.v && MS.slice(a, b + 1).every(m => (MON[m] || {})[st.sk]))
+      cut = [sum(st.split[0]), sum(st.split[1])];
+    if (cut) {
+      inner = '<div class="fnseg" style="width:' + w + '%">'
+        + '<div class="fnp" style="flex:' + cut[0] + ';background:' + PURPLE + '">'
+        + (cut[0] / st.v > .25 ? '<b>' + nf(cut[0]) + '</b>' : '') + '</div>'
+        + '<div class="fnp" style="flex:' + cut[1] + ';background:' + GRAY + '">'
+        + (cut[1] / st.v > .25 ? '<b>' + nf(cut[1]) + '</b>' : '') + '</div></div>';
     } else {
-      inner = `<div class="fnseg" style="width:${w}%"><div class="fnp" style="flex:1;background:${s.c}">
-        <b>${nf(s.v)}</b><span>${s.un}</span></div></div>`;
+      inner = '<div class="fnseg" style="width:' + w + '%"><div class="fnp" style="flex:1;background:' + st.c + '">'
+        + '<b>' + nf(st.v) + '</b><span>' + st.un + '</span></div></div>';
     }
-    return `${i ? `<div class="fnar"><div class="fnart"><span class="fnard">↓</span>${fnGap(V[i-1].v, s.v, V[i-1].k, s.k)}</div></div>` : ''}
-      <div class="fnrow">
-        <div class="fnlb">${s.nm}<span class="fnsub">${s.note}</span></div>
-        <div class="fnwrap">${inner}</div>
-        <div class="fnsp">${fnSpark(fnSeries(s.f), s.c, ms.length)}${fnDlt(ms, s.f)}</div>
-      </div>`;
+    const prev = (p.cmp && bk) ? '<div class="fnpv">앞 기간 ' + nf(val(st, bk)) + '</div>' : '';
+    const ser = isW
+      ? Array.from({ length: D.li + 1 }, (_, j) => val(st, [j, j]))
+      : MS.map((_, j) => val(st, [j, j]));
+    return (i ? '<div class="fnar"><div class="fnart"><span class="fnard">↓</span>'
+        + fnGap(V[i - 1].v, st.v, V[i - 1].k, st.k) + '</div></div>' : '')
+      + '<div class="fnrow"><div class="fnlb">' + st.nm + '<span class="fnsub">' + st.note + '</span></div>'
+      + '<div class="fnwrap">' + inner + prev + '</div>'
+      + '<div class="fnsp">' + fnSpark(ser, st.c, nSel) + dlt(st) + '</div></div>';
   };
 
-  /* 월별 표 — 색칠하지 않고 숫자만. 지난 달은 회색, 마지막 달만 진하게 */
-  const tr = (nm, vals, fmt, cls) => {
-    const f = fmt || (v => v == null ? '—' : nf(v));
-    return `<tr${cls ? ` class="${cls}"` : ''}><td>${nm}</td>${vals.map((v, i) =>
-      `<td>${i === vals.length - 1 ? `<b>${f(v)}</b>` : `<span class="old2">${f(v)}</span>`}</td>`).join('')}</tr>`;
-  };
-  const by = f => cols.map(m => fnSum([m], f));
-  const pct = v => v == null ? '—' : v.toFixed(1) + '%';
+  /* 늘어놓고 보는 표 — 색칠하지 않고 숫자만. 앞 칸은 회색, 마지막 칸만 진하게
+     칸이 너무 많으면 못 읽으니 주는 16칸, 달은 13칸까지만 늘어놓는다 */
+  const nCol = Math.min(isW ? 16 : 13, Math.max(nSel, isW ? 8 : 6));
+  const cutCol = nSel > nCol;
+  const cols = []; for (let i = Math.max(0, b - nCol + 1); i <= b; i++) cols.push(i);
+  const colLb = i => isW ? md(D.W[i]) : fnM(MS[i]);
+  const tr = (nm, vals, fmt, cls) => { const f = fmt || (v => v == null ? '—' : nf(v));
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + nm + '</td>'
+      + vals.map((v, i) => '<td>' + (i === vals.length - 1 ? '<b>' + f(v) + '</b>'
+        : '<span class="old2">' + f(v) + '</span>') + '</td>').join('') + '</tr>'; };
+  const st1 = k => FN_STEPS.find(x => x.k === k);
+  const by  = k => cols.map(i => val(st1(k), [i, i]));
+  const byF = (fm, fw) => cols.map(i => sum(fm, fw, [i, i]));
+  const rate = (f) => cols.map(i => f(i));
+  const head = '<thead><tr><th>단계</th>' + cols.map((i, j) =>
+    '<th' + (j === cols.length - 1 ? ' style="color:#5b21b6"' : '') + '>' + colLb(i) + '</th>').join('') + '</tr></thead>';
+  const head2 = '<thead><tr><th>구간</th>' + cols.map((i, j) =>
+    '<th' + (j === cols.length - 1 ? ' style="color:#5b21b6"' : '') + '>' + colLb(i) + '</th>').join('') + '</tr></thead>';
 
-  document.getElementById('body').innerHTML = `
-  ${gaSubBar()}
-  <div class="hint">🔻 <b>광고가 보인 순간부터 계약까지</b> 사람이 줄어드는 길을 위에서 아래로 따라갑니다.
-    막대 폭은 눈으로 견주라고 완만하게 눌러 그린 것이라 실제 비율이 아니고, 진짜 숫자는 막대 안에 있습니다.
-    <b style="color:${PURPLE}">보라</b>는 광고로 들어온 몫, <b style="color:#8a93a5">회색</b>은 그냥 찾아온 몫입니다.</div>
+  const lastM = MS[b], ctLast = isW ? null : (CT[lastM] || {}).n || 0;
 
-  <div class="seg" style="margin-bottom:12px">
-    ${[[1,'이번 달'],[3,'최근 3개월'],[6,'최근 6개월'],[12,'최근 12개월']].map(([n, lb]) =>
-      `<button class="${FN_N === n ? 'on' : ''}" onclick="setFnN(${n})">${lb}</button>`).join('')}
-    <span class="muted" style="margin-left:10px;font-size:12px">${fnLabel(ms)} · ${ms.length}개월</span>
-  </div>
+  document.getElementById('body').innerHTML =
+    gaSubBar()
+  + '<div class="hint">🔻 <b>광고가 보인 순간부터 계약까지</b> 사람이 줄어드는 길을 위에서 아래로 따라갑니다. '
+  + '막대 폭은 눈으로 견주라고 완만하게 눌러 그린 것이라 실제 비율이 아니고, 진짜 숫자는 막대 안에 있습니다. '
+  + '<b style="color:' + PURPLE + '">보라</b>는 광고로 들어온 몫, <b style="color:#8a93a5">회색</b>은 그냥 찾아온 몫입니다.</div>'
 
-  <div class="card">
-    <h3>전체 퍼널</h3>
-    <div class="note">기간을 바꾸면 모든 단계가 같이 바뀝니다</div>
-    <div class="fn">${V.map(row).join('')}</div>
-    <div class="fnend">
-      <div><span>계약 금액</span><b>${nf(Math.round(amt / 10000))}<small>만원</small></b></div>
-      <div><span>계약 1건당 광고비</span><b>${V[6].v ? nf(Math.round(cost / V[6].v / 10000)) : '—'}<small>만원</small></b></div>
-      <div><span>상담 1건당 광고비</span><b>${V[3].v ? nf(Math.round(cost / V[3].v)) : '—'}<small>원</small></b></div>
-      <div><span>광고로 들어온 상담</span><b>${V[3].v ? Math.round(adCv / V[3].v * 100) : '—'}<small>% · ${nf(adCv)}건</small></b></div>
-    </div>
-    ${ctLast < 12 ? `<div class="note" style="margin-top:10px;color:#b45309">⚠ ${fnM(lastM)}월 계약은 ${ctLast}건으로, 아직 다 올라오지 않았을 수 있습니다. 달이 끝나고 다시 보세요.</div>` : ''}
-  </div>
+  + perBar('fn', isW ? ' · 주 숫자는 올해치만 있습니다' : '')
 
-  <div class="card">
-    <h3>월별로 늘어놓고 보기</h3>
-    <div class="note">맨 오른쪽이 가장 가까운 달입니다 · 앞의 달은 견주라고 흐리게 뒀습니다</div>
-    <table><thead><tr><th>단계</th>${cols.map((m, i) =>
-      `<th${i === cols.length - 1 ? ' style="color:#5b21b6"' : ''}>${fnM(m)}</th>`).join('')}</tr></thead>
-      <tbody>
-      ${tr('광고 노출', by(o => (o.ad || {}).imp))}
-      ${tr('광고 클릭', by(o => (o.ad || {}).clk))}
-      ${tr('공홈 방문', by(o => (o.ga || {}).pv))}
-      ${tr('상담 신청', by(o => o.tot), null, 'lav')}
-      ${tr('　· 광고로', by(fnAd))}
-      ${tr('　· 그냥 찾아와서', by(fnNat))}
-      ${tr('상담희망', by(o => o.ha))}
-      ${tr('0.7↑ 가망', by(o => o.o7))}
-      ${tr('계약', by((o, c) => c.n), null, 'lav')}
-      </tbody></table>
-    <h3 style="margin-top:20px;font-size:13px">넘어가는 비율</h3>
-    <table><thead><tr><th>구간</th>${cols.map((m, i) =>
-      `<th${i === cols.length - 1 ? ' style="color:#5b21b6"' : ''}>${fnM(m)}</th>`).join('')}</tr></thead>
-      <tbody>
-      ${tr('노출 1만 번당 클릭', cols.map(m => { const a = (MON[m] || {}).ad || {};
-        return a.imp ? a.clk / a.imp * 10000 : null; }), v => v == null ? '—' : v.toFixed(0) + '번')}
-      ${tr('방문 100명당 상담', cols.map(m => { const o = MON[m] || {}, g = o.ga || {};
-        return g.pv ? o.tot / g.pv * 100 : null; }), v => v == null ? '—' : v.toFixed(1) + '명')}
-      ${tr('상담 중 0.7↑', cols.map(m => { const o = MON[m] || {};
-        return o.tot ? o.o7 / o.tot * 100 : null; }), v => v == null ? '—' : Math.round(v) + '%')}
-      ${tr('상담 1건당 광고비', cols.map(m => { const o = MON[m] || {}, a = o.ad || {};
-        return o.tot && a.cost ? a.cost / o.tot : null; }), v => v == null ? '—' : nf(Math.round(v)) + '원')}
-      </tbody></table>
-  </div>
+  + (isW ? '<div class="note" style="margin:-4px 0 12px;color:#b45309">⚠ 주로 볼 때는 <b>계약</b>이 빠집니다. '
+      + '계약에 날짜가 안 남아 어느 주의 것인지 가를 수 없습니다. 달로 바꾸면 나옵니다. '
+      + '<span class="muted">상담희망·0.7도 주 집계에는 채널이 안 남아 광고·자연으로 못 가릅니다.</span></div>' : '')
 
-  <div class="card">
-    <h3>아직 못 넣은 것</h3>
-    <div class="note" style="line-height:1.9">
-      <b>검색량</b> — "무인탁구장" 같은 말을 사람들이 네이버에서 한 달에 몇 번 찾는지는 지금 어디에서도 받아오지 않습니다.
-      네이버 검색광고 키워드 도구의 월간 조회수를 시트에 붙이면 맨 윗칸이 채워집니다.<br>
-      <b>상담희망·0.7·계약의 광고/자연 구분</b> — 주 단위로는 채널이 남아 있는데 달 단위 집계에는 안 들어가 있습니다.
-      다음 주차 업데이트 때 같이 뽑아 넣으면 끝까지 두 색으로 갈라 볼 수 있습니다.<br>
-      <b>계약까지 걸린 시간</b> — 어느 상담이 언제 계약으로 바뀌었는지가 날짜로 안 남아 있어 지금은 같은 달끼리만 견줍니다.
-      계약 시트에 "최초 상담일"이 생기면 진짜 전환율이 나옵니다.
-    </div>
-  </div>`;
+  + '<div class="card">'
+  + '<h3>전체 퍼널</h3>'
+  + '<div class="note">기간을 바꾸면 모든 단계가 같이 바뀝니다</div>'
+  + '<div class="fn">' + V.map(row).join('') + '</div>'
+  + '<div class="fnend">'
+  + (isW ? '' : '<div><span>계약 금액</span><b>' + nf(Math.round(amt / 10000)) + '<small>만원</small></b></div>')
+  + (isW ? '' : '<div><span>계약 1건당 광고비</span><b>'
+      + (iCt >= 0 && V[iCt].v ? nf(Math.round(cost / V[iCt].v / 10000)) : '—') + '<small>만원</small></b></div>')
+  + '<div><span>상담 1건당 광고비</span><b>'
+      + (V[iTot].v ? nf(Math.round(cost / V[iTot].v)) : '—') + '<small>원</small></b></div>'
+  + '<div><span>광고로 들어온 상담</span><b>'
+      + (V[iTot].v ? Math.round(adCv / V[iTot].v * 100) : '—') + '<small>% · ' + nf(adCv) + '건</small></b></div>'
+  + '</div>'
+  + (!isW && ctLast < 12 ? '<div class="note" style="margin-top:10px;color:#b45309">⚠ ' + fnM(lastM)
+      + '월 계약은 ' + ctLast + '건으로, 아직 다 올라오지 않았을 수 있습니다. 달이 끝나고 다시 보세요.</div>' : '')
+  + '</div>'
+
+  + '<div class="card">'
+  + '<h3>' + (isW ? '주차' : '달') + '별로 늘어놓고 보기</h3>'
+  + '<div class="note">맨 오른쪽이 가장 가까운 ' + (isW ? '주' : '달') + '입니다 · 앞의 것은 견주라고 흐리게 뒀습니다'
+  + (cutCol ? ' · <b>고른 기간이 ' + nSel + (isW ? '주' : '개월') + '이라 표는 마지막 ' + nCol
+      + (isW ? '주' : '개월') + '만 늘어놓았습니다.</b> 위 퍼널은 고른 기간 전부를 더한 값입니다.' : '') + '</div>'
+  + '<table>' + head + '<tbody>'
+  + tr('광고 노출', by('imp'))
+  + tr('광고 클릭', by('clk'))
+  + tr('공홈 방문', by('pv'))
+  + tr('상담 신청', by('tot'), null, 'lav')
+  + tr('　· 광고로', byF(fnAd, (x, y) => wkChA(x, y)))
+  + tr('　· 그냥 찾아와서', byF(fnNat, (x, y) => wkS(D.C.tot, x, y) - wkChA(x, y)))
+  + tr('상담희망', by('ha'))
+  + tr('0.7↑ 가망', by('o7'))
+  + (isW ? '' : tr('계약', cols.map(i => val(st1('ct'), [i, i])), null, 'lav'))
+  + '</tbody></table>'
+  + '<h3 style="margin-top:20px;font-size:13px">넘어가는 비율</h3>'
+  + '<table>' + head2 + '<tbody>'
+  + tr('노출 1만 번당 클릭', rate(i => { const im = val(st1('imp'), [i, i]), ck = val(st1('clk'), [i, i]);
+      return im ? ck / im * 10000 : null; }), v => v == null ? '—' : v.toFixed(0) + '번')
+  + tr('방문 100명당 상담', rate(i => { const pv = val(st1('pv'), [i, i]), tt = val(st1('tot'), [i, i]);
+      return pv ? tt / pv * 100 : null; }), v => v == null ? '—' : v.toFixed(1) + '명')
+  + tr('상담 중 0.7↑', rate(i => { const tt = val(st1('tot'), [i, i]), o7 = val(st1('o7'), [i, i]);
+      return tt ? o7 / tt * 100 : null; }), v => v == null ? '—' : Math.round(v) + '%')
+  + tr('상담 1건당 광고비', rate(i => { const tt = val(st1('tot'), [i, i]),
+        co = sum(o => (o.ad || {}).cost, (x, y) => wkAd('cost', x, y), [i, i]);
+      return tt && co ? co / tt : null; }), v => v == null ? '—' : nf(Math.round(v)) + '원')
+  + '</tbody></table>'
+  + '</div>'
+
+  + '<div class="card">'
+  + '<h3>아직 못 넣은 것</h3>'
+  + '<div class="note" style="line-height:1.9">'
+  + '<b>검색량</b> — "무인탁구장" 같은 말을 사람들이 네이버에서 한 달에 몇 번 찾는지는 지금 어디에서도 받아오지 않습니다. '
+  + '네이버 검색광고 키워드 도구의 월간 조회수를 시트에 붙이면 맨 윗칸이 채워집니다.<br>'
+  + '<b>주 집계의 상담희망·0.7 구분</b> — 달 집계에는 채널이 들어와 있어 광고·자연으로 갈라 보이는데, '
+  + '주 집계에는 아직 안 들어가 있습니다. 다음 주차 업데이트 때 같이 뽑아 넣으면 주로 볼 때도 갈립니다.<br>'
+  + '<b>계약까지 걸린 시간</b> — 어느 상담이 언제 계약으로 바뀌었는지가 날짜로 안 남아 있어 지금은 같은 달끼리만 견줍니다. '
+  + '계약 시트에 "최초 상담일"이 생기면 진짜 전환율이 나오고, 주차별 계약도 올릴 수 있습니다.'
+  + '</div></div>';
 }
 /* ── FUNNEL END ── */
 
