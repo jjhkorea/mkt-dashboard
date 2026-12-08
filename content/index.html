@@ -259,7 +259,7 @@ th .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right
         <h2 id="mixTitle"><span class="hl">최근 14개월</span> 채널별 직접기여</h2>
         <div style="display:flex;gap:6px">
           <button class="btn sm" id="qLineBtn">상담 질 보기</button>
-          <button class="btn sm" id="mixScopeBtn">90일</button>
+          <select class="btn sm" id="mixScopeSel" style="padding:5px 8px;cursor:pointer"></select>
         </div>
       </div>
       <div class="note" id="mixNote">막대 위 숫자는 그 달 전체 · 중복·상담미진행 제외</div>
@@ -289,7 +289,7 @@ th .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right
 const F = n => (n ?? 0).toLocaleString('ko-KR');
 const CHC = { '블로그':'var(--blog)', '카페':'var(--cafe)', '체험단':'var(--viral)' };
 const TIER = { recent:['최근','on'], m3:['3개월','g3'], m6:['6개월','g6'], y1:['1년','g1'] };
-let D = null, KW = null, kwTier = 'all', kwScope = 'core', CAL3 = true, MIX90 = false, QLINE = false;
+let D = null, KW = null, kwTier = 'all', kwScope = 'core', CAL3 = true, MIXS = '14m', QLINE = false;
 
 Promise.all([
   fetch('data.json?t='+Date.now()).then(r => r.json()),
@@ -315,13 +315,19 @@ function init(){
     drawCal();
     setTimeout(scrollToday, 40);
   };
-  const msb = document.getElementById('mixScopeBtn');
-  msb.onclick = () => {
-    MIX90 = !MIX90;
-    msb.textContent = MIX90 ? '14개월' : '90일';
-    msb.classList.toggle('on', MIX90);
-    drawPerf();
-  };
+  /* 보는 기간 — 90일·14개월·연도 중에서 고른다. 고르면 막대와 업종 표가 같이 바뀐다 */
+  const msb = document.getElementById('mixScopeSel');
+  if (msb){
+    const ys = {}; ((D.leads||{}).months||[]).forEach(m => ys[m.slice(0,4)] = 1);
+    msb.innerHTML = '<option value="14m">최근 14개월</option>'
+      + '<option value="90d">최근 90일 (주별)</option>'
+      + '<optgroup label="연도별">'
+      + '<option value="yall">연도 나란히</option>'
+      + Object.keys(ys).sort().reverse().map(y => '<option value="y'+y+'">'+y+'년</option>').join('')
+      + '</optgroup>';
+    msb.value = MIXS;
+    msb.onchange = () => { MIXS = msb.value; drawPerf(); };
+  }
   const qlb = document.getElementById('qLineBtn');
   qlb.onclick = () => {
     QLINE = !QLINE;
@@ -581,29 +587,40 @@ function drawPerf(){
   /* 월별 ↔ 주별 — 버튼으로 바뀐다 */
   const wk = ld.weekly || {};
   const wkKeys = Object.keys(wk).sort();
-  const byWeek = MIX90 && wkKeys.length;
-  const keys = byWeek ? wkKeys : recent;
-  const val = (k,c) => byWeek ? (wk[k]?.[c] || 0) : L(k,c);
+  const byWeek = MIXS === '90d' && wkKeys.length;
+  const oneYr = (MIXS[0] === 'y' && MIXS !== 'yall') ? MIXS.slice(1) : null;
+  const allYr = MIXS === 'yall';
+  const MOS = ld.months || [];
+  const mosOf = y => MOS.filter(m => m.slice(0,4) === y);
+  const yrList = (() => { const o = {}; MOS.forEach(m => o[m.slice(0,4)] = 1);
+    return Object.keys(o).sort(); })();
+  const keys = byWeek ? wkKeys : allYr ? yrList : oneYr ? mosOf(oneYr) : recent;
+  const val = (k,c) => byWeek ? (wk[k]?.[c] || 0)
+    : allYr ? mosOf(k).reduce((s,m) => s + L(m,c), 0) : L(k,c);
   const sumOf = k => chs.reduce((s,c)=>s+val(k,c),0);
-  const label = k => byWeek
-    ? k.slice(5).replace('-','/')            // 2026-10-11 → 10/11
-    : k.slice(2).replace('-','.');           // 2026-10 → 26.10
-  document.getElementById('mixTitle').innerHTML = byWeek
-    ? `<span class="hl">최근 90일</span> 채널별 직접기여`
-    : `<span class="hl">최근 14개월</span> 채널별 직접기여`;
-  document.getElementById('mixNote').textContent = byWeek
+  const label = k => byWeek ? k.slice(5).replace('-','/')   // 2026-10-11 → 10/11
+    : allYr ? k + '년' : k.slice(2).replace('-','.');       // 2026-10 → 26.10
+  /* 상담 희망·0.7 은 달별 집계뿐이라 주로 볼 땐 안 그리고, 해로 볼 땐 그 해 달들을 더한다 */
+  const qOf = (k, src) => byWeek ? 0
+    : allYr ? mosOf(k).reduce((s,m) => s + (src?.[m] ?? 0), 0) : (src?.[k] ?? 0);
+  const scopeNm = byWeek ? '최근 90일' : allYr ? '연도별' : oneYr ? oneYr + '년' : '최근 14개월';
+  document.getElementById('mixTitle').innerHTML =
+    `<span class="hl">${scopeNm}</span> 채널별 직접기여`;
+  document.getElementById('mixNote').textContent = (byWeek
     ? `주 시작일(일요일) 기준 · 막대 위 숫자는 그 주 전체 · 중복·상담미진행 제외`
-    : `막대 위 숫자는 그 달 전체 · 중복·상담미진행 제외` +
-      (QLINE ? ` · 보라선=상담 희망 "네" · 주황선=상담결과 0.7 이상(0.7·0.7_CRM)` : '');
+    : allYr ? `막대 위 숫자는 그 해 전체 · 상담 기록은 ${MOS[0] || ''} 부터 있습니다 · 중복·상담미진행 제외`
+    : `막대 위 숫자는 그 달 전체 · 중복·상담미진행 제외`) +
+      (QLINE && !byWeek ? ` · 보라선=상담 희망 "네" · 주황선=상담결과 0.7 이상(0.7·0.7_CRM)` : '');
   {  // 질 라인은 월별 집계만 있다
     const qb = document.getElementById('qLineBtn');
-    if (qb){ qb.disabled = byWeek; qb.style.opacity = byWeek ? .4 : 1;
-      qb.title = byWeek ? '월별 보기에서만 쓸 수 있습니다' : ''; }
+    if (qb){ const off = byWeek || MIXS !== '14m';
+      qb.disabled = off; qb.style.opacity = off ? .4 : 1;
+      qb.title = off ? '최근 14개월로 볼 때만 쓸 수 있습니다' : ''; }
   }
 
   // 선 전용 축의 스케일 기준 — 두 선 중 큰 값
   const qMax = Math.max(1, ...keys.map(k =>
-    Math.max(ld.moWant?.[k] ?? 0, ld.moHot?.[k] ?? 0)));
+    Math.max(qOf(k, ld.moWant), qOf(k, ld.moHot))));
 
   // 선 위에 값을 직접 적는다 — y2에 눈금이 없으니 숫자는 여기서 읽는다
   const qLabel = {
@@ -672,10 +689,10 @@ function drawPerf(){
         // 상담 안에서 실제로 쓸 만한 건이 얼마나 되는지 — 월별만 집계가 있다
         ...(QLINE && !byWeek ? [
           // 막대와 겹치지 않게 전용 축(y2)에 띄운다 — 높이는 추세용, 숫자는 점 위에 적는다
-          { type:'line', label:'상담 희망', data:keys.map(k => ld.moWant?.[k] ?? 0),
+          { type:'line', label:'상담 희망', data:keys.map(k => qOf(k, ld.moWant)),
             borderColor:'#b4a0f0', backgroundColor:'#b4a0f0', borderWidth:2,
             pointRadius:3, pointHoverRadius:5, tension:.3, order:0, yAxisID:'y2' },
-          { type:'line', label:'상담결과 0.7 이상', data:keys.map(k => ld.moHot?.[k] ?? 0),
+          { type:'line', label:'상담결과 0.7 이상', data:keys.map(k => qOf(k, ld.moHot)),
             borderColor:'#f3c06a', backgroundColor:'#f3c06a', borderWidth:2,
             borderDash:[5,3], pointRadius:3, pointHoverRadius:5, tension:.3,
             order:0, yAxisID:'y2' }
@@ -690,7 +707,11 @@ function drawPerf(){
         legend:{ labels:{ boxWidth:9, boxHeight:9, font:{size:11}, usePointStyle:true } },
         tooltip:{ callbacks:{ label: c => {
           const ch = c.dataset.label, v = Math.round(c.parsed.y);
-          const det = (byWeek ? ld.weeklyInd : ld.monthlyInd)?.[keys[c.dataIndex]]?.[ch];
+          const kk = keys[c.dataIndex];
+          const det = byWeek ? ld.weeklyInd?.[kk]?.[ch]
+            : allYr ? mosOf(kk).reduce((o,m) => { const x = ld.monthlyInd?.[m]?.[ch] || {};
+                for (const i in x) o[i] = (o[i] || 0) + x[i]; return o; }, {})
+            : ld.monthlyInd?.[kk]?.[ch];
           const s = v && det ? Object.entries(det).sort((a,b)=>b[1]-a[1])
             .map(([k,n]) => `${k} ${n}`).join(' · ') : '';
           return `${ch}: ${v.toLocaleString()}` + (s ? `  (${s})` : '');
@@ -710,16 +731,29 @@ function drawPerf(){
     plugins:[topSum,qLabel]
   });
 
-  /* 최근 90일 — 업종 × 채널 */
-  const bi = ld.byInd90 || {};
-  const inds = Object.keys(bi);
+  /* 업종 × 채널 — 위에서 고른 기간을 따라간다.
+     90일은 미리 셈해 둔 값이 있고, 달·해는 달별 업종 집계를 더해 만든다.
+     상담 희망·0.7 과 계약은 90일치만 셈해 둬서 그때만 보여준다. */
+  const is90 = MIXS === '90d';
+  const mixMos = is90 ? [] : (allYr ? MOS : oneYr ? mosOf(oneYr) : recent);
+  const bi = is90 ? (ld.byInd90 || {}) : (() => { const o = {};
+    mixMos.forEach(m => { const x = ld.monthlyInd?.[m] || {};
+      for (const c in x) for (const i in x[c]) { (o[i] = o[i] || {})[c] = (o[i][c] || 0) + x[c][i]; } });
+    return o; })();
+  const mixSpan = is90 ? `최근 90일` : allYr ? `${(MOS[0]||'').slice(0,4)}~${(MOS[MOS.length-1]||'').slice(0,4)}년 전체`
+    : oneYr ? `${oneYr}년` : `최근 14개월`;
+  const inds = Object.keys(bi).sort((x,y) =>
+    chs.reduce((s,c)=>s+(bi[y][c]||0),0) - chs.reduce((s,c)=>s+(bi[x][c]||0),0));
   const colSum = c => inds.reduce((s,i)=>s+(bi[i][c]||0), 0);
   const allSum = inds.reduce((s,i)=>s+chs.reduce((t,c)=>t+(bi[i][c]||0),0), 0);
+  { const h = document.getElementById('mixNote2').parentElement.querySelector('h2');
+    if (h) h.innerHTML = `<span class="hl">${mixSpan}</span> 업종별 직접기여`; }
   document.getElementById('mixNote2').innerHTML =
-    `${ld.d90From || ''} ~ ${D.asOf} · 중복·상담미진행 제외`
-    + (QLINE ? ` · 큰 숫자가 전체, 작은 숫자는 그중 상담 희망 · 0.7 이상` : '');
+    (is90 ? `${ld.d90From || ''} ~ ${D.asOf}` : mixSpan) + ` · 중복·상담미진행 제외`
+    + (is90 && QLINE ? ` · 큰 숫자가 전체, 작은 숫자는 그중 상담 희망 · 0.7 이상` : '')
+    + (is90 ? '' : ` · <span class="gray">상담 희망·0.7·계약은 90일치만 셈해 둬서 이 기간에는 안 나옵니다</span>`);
   // 한 셀에 전체를 크게, 그 안의 질 지표는 작게 붙인다
-  const bq = ld.byInd90Q || {};
+  const bq = is90 ? (ld.byInd90Q || {}) : {};
   const q = (i,c,k) => bq[i]?.[c]?.[k] || 0;
   const qSum = (c,k) => inds.reduce((s,i)=>s+q(i,c,k), 0);
   const sub = (lab, v) =>
@@ -729,7 +763,7 @@ function drawPerf(){
   const cell = (all, w, h, cls) => {
     if (!all) return `<td class="gray${cls ? ' '+cls : ''}">0</td>`;
     return `<td${cls ? ` class="${cls}"` : ''}><b>${F(all)}</b>`
-      + (QLINE ? sub('상담 희망', w) + sub('0.7 이상', h) : '') + `</td>`;
+      + (is90 && QLINE ? sub('상담 희망', w) + sub('0.7 이상', h) : '') + `</td>`;
   };
   document.getElementById('mixTable').innerHTML =
     `<thead><tr><th>업종</th>` +
@@ -742,9 +776,9 @@ function drawPerf(){
       return `<tr><td>${esc(i)}</td>` +
         chs.map(c => cell(bi[i][c], q(i,c,'want'), q(i,c,'hot'))).join('') +
         cell(t, tw, th2, 'bl') + `</tr>`;
-    }).join('') : `<tr><td colspan="5" class="gray">90일 안에 상담이 없습니다</td></tr>`) +
+    }).join('') : `<tr><td colspan="5" class="gray">${mixSpan} 안에는 상담이 없습니다</td></tr>`) +
     /* 합계 행에 올리면 그 90일 동안 성사된 계약을 풀어서 보여준다 */
-    `<tr class="sum" title="${esc(dealTip(ld))}"><td>합계 <span class="q">계약</span></td>` +
+    `<tr class="sum"${is90 ? ` title="${esc(dealTip(ld))}"` : ''}><td>합계${is90 ? ' <span class="q">계약</span>' : ''}</td>` +
     chs.map(c => cell(colSum(c), qSum(c,'want'), qSum(c,'hot'))).join('') +
     cell(allSum, chs.reduce((s,c)=>s+qSum(c,'want'),0),
                  chs.reduce((s,c)=>s+qSum(c,'hot'),0), 'bl') + `</tr></tbody>`;
@@ -850,13 +884,16 @@ function ymd(s){ return s ? s.replace(/-/g,'').slice(2) : '-'; }
 function esc(s){ return String(s ?? '').replace(/[&<>"]/g, c =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 </script>
+
 <script>
-/* 안쪽 높이를 바깥 대시보드에 알려 스크롤이 두 겹 생기지 않게 한다 */
-(function(){ if (parent === window) return;
-  const send = () => parent.postMessage({ zmdHeight: document.documentElement.scrollHeight }, "*");
-  new ResizeObserver(send).observe(document.body);
-  document.addEventListener("click", () => setTimeout(send, 60), true);
-  window.addEventListener("load", () => setTimeout(send, 200));
+/* ZMD 콘텐츠 탭이 이 화면을 틀에 넣어 띄운다. 제 높이를 바깥에 알려 스크롤이 두 겹 안 생기게 한다. */
+(function(){
+  if (parent === window) return;
+  var send = function(){ parent.postMessage({ zmdHeight: document.documentElement.scrollHeight }, "*"); };
+  try { new ResizeObserver(send).observe(document.body); } catch(e) {}
+  document.addEventListener("click", function(){ setTimeout(send, 60); }, true);
+  document.addEventListener("change", function(){ setTimeout(send, 80); }, true);
+  window.addEventListener("load", function(){ setTimeout(send, 200); });
   setTimeout(send, 400); setTimeout(send, 1200);
 })();
 </script>
