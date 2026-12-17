@@ -1155,6 +1155,10 @@ function vAdChan(){
 function setAxis(a){ AD_AXIS = a; vAd(); }
 let AD_AXIS2 = null;
 
+/* 매체 고르개 — 전체·네이버·구글·당근. 구글 애즈처럼 표 위 알약으로 둔다 */
+let CAMP_M = '전체';
+const CAMP_MS = ['전체', '네이버', '구글', '당근'];
+function setCampM(m){ CAMP_M = m; vAd(); }
 function campTable(){
   const {W, A, li, pi} = D;
   const norm = s => String(s||'').replace(/^\d{6}_/,'').toLowerCase();
@@ -1178,7 +1182,7 @@ function campTable(){
       const dated = /^\d{6}_/.test(cp);
       let cand = byRaw[cp] || (dated ? null : byNorm[norm(cp)]) || null;
       if (cand) cand = cand.filter(r => r.m === ch);   /* 같은 매체끼리만 배정 */
-      if (!cand || !cand.length) { un.push([cp, v]); return; }
+      if (!cand || !cand.length) { un.push([cp, v, ch]); return; }
       const best = cand.slice().sort((a,b) => b.co - a.co)[0];
       const k = best.m + '|' + best.cp;
       out[k] = (out[k] || 0) + v;
@@ -1189,17 +1193,34 @@ function campTable(){
   const AL = assign(adCur, SNAP.T7 && SNAP.T7.lw);
   const AP = assign(adPrv, SNAP.T7 && SNAP.T7.pw);
   const cvL = AL.out, cvP = AP.out;
-  const rows = adCur
+  const F = CAMP_M;                                  /* 고른 매체 */
+  const hitM = m => F === '전체' || m === F;
+  const allRows = adCur
     .map(r => ({...r, cv: cvL[r.m+'|'+r.cp]||0, cvp: cvP[r.m+'|'+r.cp]||0}))
-    .sort((a,b) => (b.cv - a.cv) || (b.co - a.co)).slice(0, 15);
+    .sort((a,b) => (b.cv - a.cv) || (b.co - a.co));
+  const hitRows = allRows.filter(r => hitM(r.m));
+  const CAMP_TOP = 15;
+  const rows = hitRows.slice(0, CAMP_TOP);
+  const cutN = hitRows.length - rows.length;      /* 상위 15개 밖으로 밀린 캠페인 */
   const un = AL.un;
   const unTot = un.reduce((s,[,v]) => s+v, 0);
   /* 광고비가 안 들어온 캠페인(디맨드젠 등)도 상담 건수는 보여 준다 */
-  const unRows = un.filter(x => x[0] !== '(없음)').sort((a,b) => b[1] - a[1]).slice(0, 8);
+  const unAll = un.filter(x => x[0] !== '(없음)').sort((a,b) => b[1] - a[1]);
+  const unRows = unAll.filter(x => hitM(x[2])).slice(0, 8);
+  /* 고른 매체 때문에 가려진 '광고비 미집계' 줄은 말없이 지우지 않고 수를 적어 둔다 */
+  const unHid = unAll.filter(x => !hitM(x[2]));
+  const unHidN = unHid.reduce((t, x) => t + x[1], 0);
+  /* 알약에 캠페인 수를 같이 적는다 — 눌러 보기 전에 몇 개인지 알 수 있게 */
+  const cntOf = m => allRows.filter(r => m === '전체' || r.m === m).length
+    + unAll.filter(x => m === '전체' || x[2] === m).length;
+  const seg = '<div class="seg" style="margin-bottom:9px">'
+    + CAMP_MS.map(m => '<button class="' + (F === m ? 'on' : '') + '" onclick="setCampM(\'' + m + '\')">'
+        + m + ' <span class="muted">' + cntOf(m) + '</span></button>').join('')
+    + '</div>';
   const dgN = unRows.filter(x => isDG(x[0])).length;
   const none = (SNAP.T7 && SNAP.T7.lw || []).filter(r => r[1] === '(없음)').reduce((s,r) => s + r[2], 0);
   const pill = m => `<span class="pill ${m==='네이버'?'p-n':m==='구글'?'p-g':'p-c'}">${m}</span>`;
-  return `<table><thead><tr><th>매체</th><th>캠페인</th><th>업종</th><th>상담인입</th><th>CPA</th>
+  return seg + `<table><thead><tr><th>매체</th><th>캠페인</th><th>업종</th><th>상담인입</th><th>CPA</th>
       <th>광고비</th><th>노출</th><th>클릭</th><th>CPC</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td>${pill(r.m)}</td><td>${r.cp}${dgTag(r.cp)}
         <span class="muted" style="font-size:10px">${r.ty||''}</span></td>
@@ -1213,11 +1234,15 @@ function campTable(){
       <td style="text-align:left">${CMAP[cp]||'<span class="muted">미분류</span>'}</td>
       <td><b>${v}</b></td>
       <td colspan="5" style="text-align:left"><span class="muted">광고비가 시트에 안 들어와 CPA 계산 불가</span></td></tr>`).join('')}
+    ${(rows.length + unRows.length) ? '' : `<tr><td colspan="9" style="text-align:left;padding:14px">
+      <span class="muted">${F} 로 집행한 캠페인이 ${md(W[li])}주에는 없습니다.</span></td></tr>`}
     </tbody></table>
     <div class="note" style="margin-top:8px">
       ※ 상담인입은 <b>utm_campaign</b> 기준이라 광고 캠페인명과 붙였습니다
       (<code>260311_qrpass_A</code> ↔ <code>qrpass_A</code> 처럼 앞 날짜는 떼고 매칭).<br>
       ※ 캠페인이 안 붙은 상담인입 <b>${none}건</b>(utm_campaign 없음)은 위 표에 없습니다.
+      ${unHid.length ? `<br>※ <b style="color:#b45309">${F} 아닌 매체로 잡힌 광고비 미집계 ${unHid.length}건(상담 ${unHidN}건)</b>은 지금 숨어 있습니다 — <b>전체</b>를 누르면 보입니다.` : ''}
+      ${cutN ? `<br>※ 상담인입 많은 순 <b>${CAMP_TOP}개</b>만 보입니다. ${F} 캠페인은 모두 <b>${hitRows.length}개</b>라 <b>${cutN}개</b>가 아래로 밀렸습니다 — 매체를 눌러 나눠 보면 다 보입니다.` : ''}
       ${dgN ? `<br>※ <b style="color:#7c3aed">디맨드젠</b>은 구글애즈 내보내기에 빠져 광고비가 시트에 없습니다. 상담 건수만 표시합니다.` : ''}
     </div>`;
 }
