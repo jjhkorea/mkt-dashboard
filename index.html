@@ -316,6 +316,43 @@ const trLab = () => D.W.slice(trFrom(), D.li + 1).map(md);
 const pct = (a,b) => b>0 ? (a/b*100).toFixed(1)+'%' : '—';
 const CC = { '네이버':'#12b76a','구글':'#3b82f6','당근':'#f97316','자연':'#94a3b8','기타':'#cbd5e1',
              '공식블로그':'#a78bfa','네이버카페':'#22d3ee','체험단':'#f472b6','콘텐츠':'#8b5cf6' };
+/* 자연인입은 2026-12-07 주부터 더 자세히 가린다 — 그때부터 홈페이지가
+   페이지를 옮긴 뒤 신청한 건(landing)을 남기기 시작해, 전에는 자연으로 묶이던
+   건을 원래 들어온 길로 돌릴 수 있다. 앞뒤가 같은 회색이면 섞어 보게 되므로,
+   옛 기준 구간에만 옅은 빗금을 쳐 '잣대가 다르다'를 눈으로 알린다 */
+const NAT_CUT = 46363;                       /* 2026-12-07 */
+let _natPat = null;
+const natPat = () => {
+  if (_natPat) return _natPat;
+  const c = document.createElement('canvas'); c.width = c.height = 7;
+  const g = c.getContext('2d');
+  g.fillStyle = '#eceff4'; g.fillRect(0, 0, 7, 7);
+  g.strokeStyle = '#c2c9d6'; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(-2, 9); g.lineTo(9, -2); g.stroke();
+  return (_natPat = g.createPattern(c, 'repeat'));
+};
+/* 자연 막대만, 그것도 옛 기준 주차만 빗금. 나머지는 그대로 */
+const natBG = (k, starts) => (k !== '자연' || !starts) ? (CC[k] || '#ddd')
+  : (c => (c.dataIndex != null && starts[c.dataIndex] < NAT_CUT ? natPat() : CC['자연']));
+/* 기준이 바뀐 자리에 점선 하나 */
+const CUTLN = {
+  id: 'cutln',
+  afterDatasetsDraw(ch) {
+    const st = ch.options.cutStarts; if (!st) return;
+    let i = -1; for (let j = 0; j < st.length; j++) if (st[j] >= NAT_CUT) { i = j; break; }
+    if (i <= 0) return;
+    const x = ch.scales.x, A = ch.chartArea, g = ch.ctx;
+    const px = (x.getPixelForValue(i - 1) + x.getPixelForValue(i)) / 2;
+    g.save();
+    g.setLineDash([3, 3]); g.lineWidth = 1; g.strokeStyle = '#cbd5e1';
+    g.beginPath(); g.moveTo(px, A.top); g.lineTo(px, A.bottom); g.stroke();
+    g.setLineDash([]);
+    g.font = '10px -apple-system,system-ui,sans-serif'; g.fillStyle = '#aeb6c4';
+    g.textAlign = 'right'; g.textBaseline = 'top';
+    g.fillText('자연 기준 바뀜', px - 5, A.top + 1);
+    g.restore();
+  }
+};
 const AD_CH = ['네이버','구글','당근'];
 const ORG_CH = ['공식블로그','네이버카페','체험단'];
 /* 화면 표시용 채널 네 묶음: 광고 / 자연유입 / 콘텐츠 / 기타.
@@ -748,7 +785,7 @@ function vConsult(){
 
   <div class="grid2">
     <div class="card"><h3>광고인입 vs 자연인입 (채널별)</h3>
-      <div class="note">공식블로그·네이버카페·체험단은 콘텐츠로 분리</div>
+      <div class="note">공식블로그·네이버카페·체험단은 콘텐츠로 분리 · <span style="color:#9aa2b1">빗금 = 옛 기준 자연</span><br><span style="color:#9aa2b1">12/7주부터 자연인입을 더 자세히 가립니다 — 그 전 주와는 잣대가 달라 바로 견주면 안 됩니다</span></div>
       <div style="height:260px"><canvas id="c_ch"></canvas></div></div>
     <div class="card"><h3>전환유형별 추이</h3>
       <div class="note">폼 종류별 인입 · 픽코교체는 공홈 상담폼이 아니라 교체 이벤트 신청분입니다.
@@ -781,9 +818,10 @@ function vConsult(){
             ticks:{ ...T10, autoSkip:true, maxTicksLimit: L.length > 20 ? 16 : L.length, maxRotation:45, minRotation:0 } } },
       {bars: L.length > 20 ? 'edge' : 'total', lines:'edge'}), plugins:[LBL] });
 
+  const cutW = W.slice(trFrom(), li + 1);
   mk('c_ch', { type:'bar', data:{ labels:L, datasets: DISP_CH.filter(grpHas).map(k => ({
-      label:k, data: trCut(grpSeries(k)), backgroundColor:CC[k]||'#ddd', borderRadius:2 })) },
-    options: baseOpt(true, {}, {bars:'total'}), plugins:[LBL] });
+      label:k, data: trCut(grpSeries(k)), backgroundColor:natBG(k, cutW), borderRadius:2 })) },
+    options: { ...baseOpt(true, {}, {bars:'total'}), cutStarts: cutW }, plugins:[LBL, CUTLN] });
 
   mk('c_fm', { type:'line', data:{ labels:L, datasets: Object.keys(C.fm).map((k,i) => ({
       label:k, data:trCut(C.fm[k]), borderColor:['#3b82f6','#12b76a','#f59e0b','#a78bfa'][i%4],
@@ -3392,7 +3430,7 @@ function wkCh(){
 
   document.getElementById('wkbody').innerHTML = `
   <div class="card"><h3>최근 12주 채널별 상담인입(스택) + 상담희망 · 0.7↑ 추이</h3>
-    <div class="note">막대 = 채널별 누적(막대 위 숫자는 그 주 전체) · 선 = 상담희망(네+빠른상담) / 0.7↑ 가망 · 마감된 주만</div>
+    <div class="note">막대 = 채널별 누적(막대 위 숫자는 그 주 전체) · 선 = 상담희망(네+빠른상담) / 0.7↑ 가망 · 마감된 주만 · <span style="color:#9aa2b1">빗금 = 옛 기준 자연</span></div>
     <div style="height:340px"><canvas id="w_stack"></canvas></div></div>
   <div class="card"><h3>주차별 상담인입 추이</h3><div class="note">채널 그룹 · 최근 ${T10.length}주
     <div class="muted" style="margin-top:3px">※ <b>중복 제외</b> = 관리대장에서 중복으로 표시돼 집계에서 뺀 건수입니다. 중복 표시는 상담 후 나중에 붙기 때문에, 이미 보고한 과거 주차 숫자가 나중에 줄어들 수 있습니다.</div>
@@ -3408,12 +3446,13 @@ function wkCh(){
   const bars = DISP_CH.filter(k => grpHas(k) && idx.some(i=>grpAt(k,i)));
   mk('w_stack', { type:'bar', data:{ labels:L, datasets:[
       ...bars.map(k => ({ label:k, data: idx.map(i => grpAt(k,i)),
-        backgroundColor:CC[k]||'#ddd', borderRadius:2, stack:'s', order:3 })),
+        backgroundColor:natBG(k, idx.map(i => W[i])), borderRadius:2, stack:'s', order:3 })),
       { type:'line', label:'상담희망(네+빠른)', data: idx.map(i=>C.ha[i]), borderColor:'#7c3aed',
         backgroundColor:'#7c3aed', tension:.35, pointRadius:3, pointBackgroundColor:'#fff', pointBorderWidth:2, borderWidth:2.5, order:1 },
       { type:'line', label:'0.7↑ 가망', data: idx.map(i=>C.o7[i]), borderColor:'#f59e0b',
         backgroundColor:'#f59e0b', tension:.35, pointRadius:3, pointBackgroundColor:'#fff', pointBorderWidth:2, borderWidth:2.5, order:2 } ]},
-    options: baseOpt(true, {}, {bars:'total', lines:'all'}), plugins:[LBL] });
+    options: { ...baseOpt(true, {}, {bars:'total', lines:'all'}), cutStarts: idx.map(i => W[i]) },
+    plugins:[LBL, CUTLN] });
 
   const rgba = (h2,a) => { const v = parseInt(h2.replace('#',''),16);
     return `rgba(${(v>>16)&255},${(v>>8)&255},${v&255},${a})`; };
