@@ -547,9 +547,11 @@ function drawPerf(){
   const span = (ld.gaFrom && ld.gaTo)
     ? `${ld.gaFrom.slice(2).replace(/-/g,'.')} ~ ${ld.gaTo.slice(2).replace(/-/g,'.')}`
     : '';
-  const rate = c => `<div class="r">유입 ${F(gWin(c))} · 전환 <b>${cv(gaL(c), gWin(c))}</b>
+  /* 유입·상담·전환·계약은 한 기간(span)으로 한 줄. 누적은 시작 달을 따로 적는다 */
+  const lFrom = c => { const m = Object.keys(ld.monthly||{}).sort().find(k => (c ? (ld.monthly[k]||{})[c] : chs.some(x => (ld.monthly[k]||{})[x]))); return m ? m.slice(2).replace('-','.') + '~' : ''; };
+  const rate = c => `<div class="r"><span class="pr">${span}</span> 유입 ${F(gWin(c))} → 상담 <b>${F(gaL(c))}</b> · 전환 <b>${cv(gaL(c), gWin(c))}</b>
     <span class="sp">계약 <b>${F(gaD(c))}</b>건 · <b>${cv(gaD(c), gaL(c))}</b></span>
-    <span class="pr">${span}</span></div>`;
+    </div>`;
   const gSum = chs.reduce((s,c)=>s+gWin(c),0), lSum = chs.reduce((s,c)=>s+lT(c),0);
   const gaLSum = chs.reduce((s,c)=>s+gaL(c),0), gaDSum = chs.reduce((s,c)=>s+gaD(c),0);
 
@@ -561,18 +563,17 @@ function drawPerf(){
         <div><div class="n">${F(pubCnt)}<small>건 발행</small></div>
           <div class="c">누적 ${F(D.calendar.filter(e=>e.published).length)}건</div></div>
         <div><div class="n">${F(mL('블로그'))}<small>건 상담</small></div>
-          <div class="c">누적 ${F(lT('블로그'))}건</div></div>
+          <div class="c">누적 ${F(lT('블로그'))}건 <span style="opacity:.7">${lFrom('블로그')}</span></div></div>
       </div>${rate('블로그')}</div>` +
     ['카페','체험단'].map(c => `<div class="kpi">
       <div class="lb"><span class="dot" style="background:${CHC[c]}"></span>${c}</div>
       <div class="v">${F(mL(c))}<small>상담</small></div>
-      <div class="x">누적 ${F(lT(c))}건</div>${rate(c)}</div>`).join('') +
+      <div class="x">누적 ${F(lT(c))}건 <span style="opacity:.7">${lFrom(c)}</span></div>${rate(c)}</div>`).join('') +
     `<div class="kpi"><div class="lb">당월 상담 합계</div>
       <div class="v">${F(mSum)}<small>건</small></div>
-      <div class="x">누적 ${F(lSum)}건</div>
-      <div class="r">유입 ${F(gSum)} · 전환 <b>${cv(gaLSum, gSum)}</b>
-        <span class="sp">계약 <b>${F(gaDSum)}</b>건 · <b>${cv(gaDSum, gaLSum)}</b></span>
-        <span class="pr">${span}</span></div></div>`;
+      <div class="x">누적 ${F(lSum)}건 <span style="opacity:.7">${lFrom('')}</span></div>
+      <div class="r"><span class="pr">${span}</span> 유입 ${F(gSum)} → 상담 <b>${F(gaLSum)}</b> · 전환 <b>${cv(gaLSum, gSum)}</b>
+        <span class="sp">계약 <b>${F(gaDSum)}</b>건 · <b>${cv(gaDSum, gaLSum)}</b></span></div></div>`;
 
   const L = (m,c) => (ld.monthly?.[m]||{})[c] || 0;
   const Ls = m => chs.reduce((s,c)=>s+L(m,c),0);
@@ -609,7 +610,9 @@ function drawPerf(){
   document.getElementById('mixNote').textContent = (byWeek
     ? `주 시작일(일요일) 기준 · 막대 위 숫자는 그 주 전체 · 중복·상담미진행 제외`
     : allYr ? `막대 위 숫자는 그 해 전체 · 상담 기록은 ${MOS[0] || ''} 부터 있습니다 · 중복·상담미진행 제외`
-    : `막대 위 숫자는 그 달 전체 · 중복·상담미진행 제외`) +
+    : `막대 위 숫자는 그 달 전체 · 중복·상담미진행 제외 · 이번 달(${
+        D.asOf.slice(2,7).replace('-','.')})은 ${
+        +D.asOf.slice(8,10)}일까지 집계된 진행 중 수치입니다`) +
       (QLINE && !byWeek ? ` · 보라선=상담 희망 "네" · 주황선=상담결과 0.7 이상(0.7·0.7_CRM)` : '');
   {  // 질 라인은 월별 집계만 있다
     const qb = document.getElementById('qLineBtn');
