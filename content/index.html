@@ -55,7 +55,7 @@ h2 .hl{color:var(--pri)}
   border-top:1px solid var(--line)}
 .kpi .r b{color:var(--ink);font-weight:700}
 .kpi .r .sp{display:block;margin-top:3px}
-.kpi .r .pr{display:block;text-align:right;margin-top:5px;font-size:10px;color:#aab0be}
+.kpi .r .pr{display:block;text-align:right;margin-top:5px;font-size:10px;color:#7b8494}
 
 table{border-collapse:collapse;width:100%;font-size:12px}
 th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);
@@ -86,7 +86,7 @@ tr.sum{cursor:help}
 .q{display:inline-block;margin-left:6px;padding:0 6px;border-radius:99px;font-size:10px;
   font-weight:600;color:var(--dim);border:1px solid var(--line);background:var(--card)}
 th .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
-.gray{color:#aab0be}
+.gray{color:#7b8494}
 .pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;
   font-weight:600;border:1px solid var(--line);color:var(--dim)}
 .pill.on{background:#f3f0ff;border-color:#e0d9fb;color:var(--pri)}
@@ -560,20 +560,21 @@ function drawPerf(){
       <div class="lb"><span class="dot" style="background:${CHC['블로그']}"></span>
         블로그(공블) · ${CM.replace('-','년 ')}월</div>
       <div class="two">
-        <div><div class="n">${F(pubCnt)}<small>건 발행</small></div>
-          <div class="c">누적 ${F(D.calendar.filter(e=>e.published).length)}건</div></div>
-        <div><div class="n">${F(mL('블로그'))}<small>건 상담</small></div>
-          <div class="c">누적 ${F(lT('블로그'))}건 <span style="opacity:.7">${lFrom('블로그')}</span></div></div>
-      </div>${rate('블로그')}</div>` +
+        <div><div class="n">${F(pubCnt)}<small>건 발행</small></div></div>
+        <div><div class="n">${F(mL('블로그'))}<small>건 상담</small></div></div>
+      </div></div>` +
     ['카페','체험단'].map(c => `<div class="kpi">
       <div class="lb"><span class="dot" style="background:${CHC[c]}"></span>${c}</div>
-      <div class="v">${F(mL(c))}<small>상담</small></div>
-      <div class="x">누적 ${F(lT(c))}건 <span style="opacity:.7">${lFrom(c)}</span></div>${rate(c)}</div>`).join('') +
+      <div class="v">${F(mL(c))}<small>상담</small></div></div>`).join('') +
     `<div class="kpi"><div class="lb">당월 상담 합계</div>
-      <div class="v">${F(mSum)}<small>건</small></div>
-      <div class="x">누적 ${F(lSum)}건 <span style="opacity:.7">${lFrom('')}</span></div>
-      <div class="r"><span class="pr">${span}</span> 유입 ${F(gSum)} → 상담 <b>${F(gaLSum)}</b> · 전환 <b>${cv(gaLSum, gSum)}</b>
-        <span class="sp">계약 <b>${F(gaDSum)}</b>건 · <b>${cv(gaDSum, gaLSum)}</b></span></div></div>`;
+      <div class="v">${F(mSum)}<small>건</small></div></div>` +
+    /* 위 카드는 당월 숫자만. 기간이 다른 누적·최근 14개월 숫자는 카드 밖 한 줄로 (12/24 교차점검 1번) */
+    `<div class="kpi" style="grid-column:1/-1;padding:10px 14px">
+      <div class="x" style="margin:0 0 6px">위 카드 상담 = 중복·상담미진행 제외(상담 진행 건만) · 월간 리포트의 콘텐츠 상담은 ZMD 전체 탭(광고 링크 출처 표시 기준) 값을 씁니다</div>
+      <div class="x" style="margin:0 0 4px"><b>기간이 다른 참고 숫자</b></div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="color:#8a93a3;text-align:right"><th style="text-align:left;font-weight:500">채널</th><th style="font-weight:500">누적 상담</th><th style="font-weight:500">누적 시작</th><th style="font-weight:500">유입 <span style="opacity:.7">${span}</span></th><th style="font-weight:500">상담</th><th style="font-weight:500">전환</th><th style="font-weight:500">계약</th><th style="font-weight:500">계약률</th></tr></thead><tbody>
+      ${['블로그','카페','체험단',''].map(c => `<tr style="text-align:right;border-top:1px solid #eef0f4"><td style="text-align:left;padding:4px 0">${c || '<b>합계</b>'}</td><td>${F(c ? lT(c) : lSum)}건</td><td style="opacity:.7">${lFrom(c)}</td><td>${F(c ? gWin(c) : gSum)}</td><td><b>${F(c ? gaL(c) : gaLSum)}</b></td><td><b>${c ? cv(gaL(c), gWin(c)) : cv(gaLSum, gSum)}</b></td><td>${F(c ? gaD(c) : gaDSum)}건</td><td>${c ? cv(gaD(c), gaL(c)) : cv(gaDSum, gaLSum)}</td></tr>`).join('')}</tbody></table>
+    </div>`;
 
   const L = (m,c) => (ld.monthly?.[m]||{})[c] || 0;
   const Ls = m => chs.reduce((s,c)=>s+L(m,c),0);
@@ -611,8 +612,7 @@ function drawPerf(){
     ? `주 시작일(일요일) 기준 · 막대 위 숫자는 그 주 전체 · 중복·상담미진행 제외`
     : allYr ? `막대 위 숫자는 그 해 전체 · 상담 기록은 ${MOS[0] || ''} 부터 있습니다 · 중복·상담미진행 제외`
     : `막대 위 숫자는 그 달 전체 · 중복·상담미진행 제외 · 이번 달(${
-        D.asOf.slice(2,7).replace('-','.')})은 ${
-        +D.asOf.slice(8,10)}일까지 집계된 진행 중 수치입니다`) +
+        D.asOf.slice(2,7).replace('-','.')})은 ${D.builtAt || D.asOf} 생성 시점까지 모은 진행 중 수치입니다 (유입 GA는 ${(D.ga && D.ga.lastDate) || '-'}까지)`) +
       (QLINE && !byWeek ? ` · 보라선=상담 희망 "네" · 주황선=상담결과 0.7 이상(0.7·0.7_CRM)` : '');
   {  // 질 라인은 월별 집계만 있다
     const qb = document.getElementById('qLineBtn');
@@ -791,7 +791,7 @@ function drawPerf(){
     .filter(x => x.e && (x.r90||0) > 0)   // 0건은 아래 '한때 기여했던' 표로 넘긴다
     .sort((a,b) => (b.r90||0) - (a.r90||0) || b.total - a.total);
   document.getElementById('postNote').textContent =
-    `${posts.length}건 · 최근 90일에 상담이 붙은 글만 · utm_content의 글번호(logNo) 또는 발행일 기준`;
+    `${posts.length}건 · 최근 90일에 상담이 붙은 글만 · 링크에 붙은 글번호 또는 발행일 기준`;
   document.getElementById('postTable').innerHTML =
     `<thead><tr><th>글</th><th>7일</th><th>30일</th><th>90일</th><th>누적</th>
       <th>발행일</th><th>경과</th></tr></thead><tbody>` +
@@ -859,7 +859,7 @@ function drawKw(){
     b.onclick = () => { kwTier = b.dataset.t; drawKw(); });
   const rows = scoped.filter(r => kwTier === 'all' || r.tier === kwTier);
   document.getElementById('kwTable').innerHTML =
-    `<thead><tr><th>키워드</th><th>월 검색량</th><th>90일</th>
+    `<thead><tr><th>키워드</th><th>월 검색량</th><th>90일 <span class="gray" style="font-weight:400">환산값·확인 중</span></th>
       <th>경쟁</th><th>마지막 사용</th><th>안 쓴 기간</th><th>상태</th></tr></thead><tbody>` +
     rows.map(r => {
       const [lb, cl] = TIER[r.tier];
@@ -874,7 +874,7 @@ function drawKw(){
     }).join('') + `</tbody>`;
 
   document.getElementById('kwRec').innerHTML =
-    `<thead><tr><th>키워드</th><th>월 검색량</th><th>90일</th><th>경쟁</th></tr></thead><tbody>` +
+    `<thead><tr><th>키워드</th><th>월 검색량</th><th>90일 <span class="gray" style="font-weight:400">환산값·확인 중</span></th><th>경쟁</th></tr></thead><tbody>` +
     (KW.recommend||[]).map(r => `<tr><td>${esc(r.kw)}</td>
       <td><b>${F(r.vol)}</b></td><td class="gray">${d90(r)}</td>
       <td class="gray">${esc(r.comp||'-')}</td></tr>`).join('') +

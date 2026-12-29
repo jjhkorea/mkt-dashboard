@@ -11,6 +11,7 @@
   [공통] 퍼널: 업종 6 × 월간 5 · 주간 4 기간, 단계마다 시작일이 다르면 안 됨
   [P01~P12] 12/23 전수검사에서 나온 12건이 다시 생기지 않는지 하나씩 본다
   [P13] 덜 모인 자료 — 자료마다 마지막 날이 지난주 끝까지 왔는지, 업종 방문 마지막 주가 갑자기 작지 않은지
+  [P14] 광고비가 아직 없는 주를 0으로 더하거나 상담으로 나누지 않는지 (광고 카드·퍼널 기준 날짜)
 화면을 실제로 띄워(크롬, playwright) 사람이 보는 글자를 읽어 판단한다.
 """
 import sys, os, re, threading, http.server, functools
@@ -57,6 +58,9 @@ with sync_playwright() as p:
         fnBz: typeof FN_BZ!=='undefined' ? Object.keys(FN_BZ) : [],
         wkEnd: ymd(D.W[D.li] + 6),
         fresh: Object.fromEntries(Object.entries(D.F||{}).map(([k,v]) => [k, v.last])),
+        adMiss: typeof adMissTx==='function' ? adMissTx() : '',
+        adOk: typeof adWkOk==='function' ? adWkOk(D.li) : true,
+        adOkEnd: ymd(D.W[D.li - 1] + 6),
         visEnd: (typeof GSEC!=='undefined' && GSEC.visW) ? ymd(GSEC.visW[GSEC.visW.length-1] + 6) : null,
         /* 업종 페이지: GSEC 사람 수 ÷ 페이지 현황 방문자, 마지막 주와 그 앞 3주 */
         ratio: (() => { if (typeof GSEC==='undefined') return {}; const M={'study-cafe':'스터디카페','pingpong':'탁구장'}, o={}, W=GSEC.weeks;
@@ -165,7 +169,7 @@ if rm:
     rmon = int(rm.group(1))
     for row in re.findall(r'\n(월|지표)\t([^\n]+)', t):
         last = row[1].split('\t')[-1]
-        if last.endswith('월') and int(last[:-1]) != rmon:
+        if last.endswith('월') and int(last[:-1].split('.')[-1]) != rmon:   # '11월' 또는 '26.11월'
             bad('P06', '월 리포트>월별 표', f'{rmon}월 리포트인데 마지막 열이 {last} (덜 끝난 달이 섞임)')
 if re.search(r'\n광고비\t[^\n]*\b0\.0만|\nCTR\t[^\n]*\b0\.00%', t): bad('P06', '월 리포트>광고 월별 표', '광고 기록이 없는 달이 0.0만·0.00%로 찍힘 (— 이어야 함)')
 
@@ -228,6 +232,19 @@ for k, r in G['ratio'].items():
     prev = [x for x in r[:-1] if x]
     if r[-1] and prev and r[-1] < 0.8 * sorted(prev)[len(prev)//2]:
         bad('P13', '공홈GA>업종 방문', f'{k} 마지막 주 GSEC/페이지 현황 비율 {r[-1]:.2f} — 앞 주들({", ".join(f"{x:.2f}" for x in prev)})보다 확 작아 덜 모인 주로 보임')
+
+# ── P14 광고비가 아직 없는 주: 0으로 보이거나 상담으로 나누면 안 됨 ──
+if G['adMiss']:
+    t = T.get('광고>종합', '')
+    for ch in G['adMiss'].split('·'):
+        m = re.search(ch + r'\n[\d,]+건\n([^\n]*)', t)
+        if m and '아직 없음' not in m.group(1): bad('P14', '광고>종합', f'{ch} 광고비가 아직 없는데 카드가 "{m.group(1)[:30]}"')
+    if re.search(r'총 광고비\n[^\n]*\n[^\n]*광고 상담 CPA [\d,]+', t): bad('P14', '광고>종합', '광고비가 덜 찬 주인데 광고 상담 CPA 숫자가 나옴')
+if not G['adOk']:
+    for k in ('공홈GA>퍼널',):
+        for e in re.findall(r'\d{1,2}/\d{1,2}~(\d{1,2}/\d{1,2}) 기준', T.get(k, '')):
+            em, ed = md2(e); ym = G['adOkEnd'].split('-')
+            if (em, ed) > (int(ym[1]), int(ym[2])): bad('P14', k, f'퍼널 기준이 {e}까지인데 광고 자료는 {G["adOkEnd"]}까지만 다 있음 — 광고비 없는 주의 상담까지 나눔')
 
 print(f'점검 폴더: {ROOT}')
 if not F:

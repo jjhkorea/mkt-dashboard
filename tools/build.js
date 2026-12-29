@@ -245,8 +245,18 @@ const CT = {}; let CT_TOT = 0, CT_DATED = 0;
     if (!keep.includes(k)) CT[k].rows = []; }
 }
 
+
+/* 오픈 매장 목록 — 관리대장(계약 탭, 읽기만) 오픈일자 기준. 퍼널 밑 업종별 카드에 쓴다 (2026-12-24) */
+const OPEN = [];
+for (const r of (T['계약'] || []).slice(3)) {
+  const nm = String(r[7] || '').trim(), od = String(r[9] || '').trim();
+  if (!nm || nm === '예시' || !/^\d{4}-\d{2}-\d{2}$/.test(od) || od < '2025-01-01') continue;
+  OPEN.push([od, String(r[5] || '').trim() || '미분류', String(r[6] || '').trim(), nm, String(r[49] || '').trim()]);
+}
+OPEN.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
 const OUT = { W, LI:W.length - 1, C, BZW, A, CAMPc, CMAP, T7, un, KW, KWQ, ETC, DUP, TST, Y, F,
-  SNAP: new Date().toISOString().slice(0, 10), MON, CT, CT_TOT, CT_DATED };
+  SNAP: new Date().toISOString().slice(0, 10), MON, CT, CT_TOT, CT_DATED, OPEN };
 fs.writeFileSync('snap_new.json', JSON.stringify(OUT));
 
 const md = x => { const d = new Date(Date.UTC(1899, 11, 30) + x * 86400000); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
