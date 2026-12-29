@@ -1,0 +1,1374 @@
+{
+ "builtAt": "2026-12-28 11:09",
+ "measured": "2026-12-23",
+ "lowVolume": 100,
+ "source": "공블키워드_검증_261224_v4.csv",
+ "gradeLabel": {
+  "good": "효과 있음",
+  "lowvol": "효과 있음(검색량 적음)",
+  "mid": "보통",
+  "bad": "효과 없음",
+  "pending": "판단 전",
+  "planned": "예정"
+ },
+ "byPost": {
+  "공블_460": {
+   "main": "목동 연습실",
+   "vol": 370,
+   "lowVolume": false,
+   "rank": "4위",
+   "rankNum": 4,
+   "measured": "2026-12-23",
+   "grade": "good",
+   "gradeLabel": "효과 있음",
+   "verdictNote": "효과 있음",
+   "subs": [
+    {
+     "kw": "신정네거리 연습실",
+     "rank": "3위",
+     "vol": 25
+    },
+    {
+     "kw": "댄스 연습실",
+     "rank": "30위 밖",
+     "vol": 16110
+    }
+   ],
+   "best": {
+    "kw": "목동 연습실",
+    "rank": "4위",
+    "vol": 370
+   },
+   "naverTitle": "목동 연습실 추천, 신정네거리 릴스팟 댄스 발레 춤 연습 공간대여",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-10-01"
+  },
+  "공블_461": {
+   "main": "스터디카페 키오스크",
+   "vol": 350,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "good",
+   "gradeLabel": "효과 있음",
+   "verdictNote": "효과 있음 (메인은 350건 30위 밖, 보조 '키오스크 구매' 110건 7위)",
+   "subs": [
+    {
+     "kw": "키오스크 구매",
+     "rank": "7위",
+     "vol": 110
+    },
+    {
+     "kw": "무인독서실 키오스크",
+     "rank": "30위 밖",
+     "vol": 10
+    }
+   ],
+   "best": {
+    "kw": "키오스크 구매",
+    "rank": "7위",
+    "vol": 110
+   },
+   "naverTitle": "스터디카페 키오스크 구매 어쩌죠? 창업 가이드! 무인독서실 포함",
+   "titleDiffers": false,
+   "sameKwPosts": "10위 2026-09-24 공블_457",
+   "published": true,
+   "pubDate": "2026-10-02"
+  },
+  "공블_462": {
+   "main": "미사 스터디카페",
+   "vol": 660,
+   "lowVolume": false,
+   "rank": "11위",
+   "rankNum": 11,
+   "measured": "2026-12-23",
+   "grade": "good",
+   "gradeLabel": "효과 있음",
+   "verdictNote": "효과 있음 (메인은 660건 11위, 보조 '하남 스터디카페' 250건 7위)",
+   "subs": [
+    {
+     "kw": "하남 스터디카페",
+     "rank": "7위",
+     "vol": 250
+    },
+    {
+     "kw": "미사역 스터디카페",
+     "rank": "28위",
+     "vol": 350
+    }
+   ],
+   "best": {
+    "kw": "하남 스터디카페",
+    "rank": "7위",
+    "vol": 250
+   },
+   "naverTitle": "미사 스터디카페 추천, 하남고 앞 바로 스터디카페 하남 미사역점",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-10-05"
+  },
+  "공블_463": {
+   "main": "삼성카드 무이자",
+   "vol": 880,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "부분 무이자",
+     "rank": "30위 밖",
+     "vol": 940
+    },
+    {
+     "kw": "카드사 할부",
+     "rank": "30위 밖",
+     "vol": 50
+    }
+   ],
+   "best": null,
+   "naverTitle": "삼성카드 무이자 및 부분 무이자,카드사 할부 혜택 정리_2026년 10월",
+   "titleDiffers": false,
+   "sameKwPosts": "6위 2026-09-30 공블_459",
+   "published": true,
+   "pubDate": "2026-10-06"
+  },
+  "공블_464": {
+   "main": "무인탁구장 창업",
+   "vol": 60,
+   "lowVolume": true,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음 · 보조 '무인탁구장 키오스크' 3위 (10건)",
+   "subs": [
+    {
+     "kw": "무인탁구장 키오스크",
+     "rank": "3위",
+     "vol": 10
+    },
+    {
+     "kw": "탁구장 키오스크",
+     "rank": "30위 밖",
+     "vol": 10
+    }
+   ],
+   "best": null,
+   "naverTitle": "무인탁구장 창업 및 운영시 키오스크 사야할까? 제로아이즈 QnA",
+   "titleDiffers": false,
+   "sameKwPosts": "4위 2026-12-03 공블_500, 13위 2026-09-18 공블_453, 19위 2026-07-02 공블_422",
+   "published": true,
+   "pubDate": "2026-10-07"
+  },
+  "공블_465": {
+   "main": "실내 피클볼장 창업",
+   "vol": 10,
+   "lowVolume": true,
+   "rank": "2위",
+   "rankNum": 2,
+   "measured": "2026-12-23",
+   "grade": "lowvol",
+   "gradeLabel": "효과 있음(검색량 적음)",
+   "verdictNote": "효과 있음(검색량 적음)",
+   "subs": [
+    {
+     "kw": "피클볼장 창업",
+     "rank": "2위",
+     "vol": 10
+    },
+    {
+     "kw": "피클볼장",
+     "rank": "30위 밖",
+     "vol": 940
+    }
+   ],
+   "best": null,
+   "naverTitle": "24시 실내 피클볼장 창업, 낮에는 피클볼 레슨하고 밤에는 무인 운영",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-10-08"
+  },
+  "공블_472": {
+   "main": "공유창고",
+   "vol": 3120,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음 · 보조 '무인 셀프스토리지' 10위 (15건)",
+   "subs": [
+    {
+     "kw": "무인 셀프스토리지",
+     "rank": "10위",
+     "vol": 15
+    },
+    {
+     "kw": "공유오피스 창업",
+     "rank": "30위 밖",
+     "vol": 350
+    }
+   ],
+   "best": null,
+   "naverTitle": "공유창고 무인 셀프스토리지, 공유오피스 창업할 때 같이 해보세요",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-10-09"
+  },
+  "공블_475": {
+   "main": "무인탁구장 창업",
+   "vol": 60,
+   "lowVolume": true,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "24시 탁구장",
+     "rank": "30위 밖",
+     "vol": 155
+    },
+    {
+     "kw": "탁구장 무인 운영",
+     "rank": "30위 밖",
+     "vol": 10
+    }
+   ],
+   "best": null,
+   "naverTitle": "무인탁구장 창업, 해도 되는걸까? 탁구장 24시 무인 운영이 될까?",
+   "titleDiffers": true,
+   "sameKwPosts": "4위 2026-12-03 공블_500, 13위 2026-09-18 공블_453, 19위 2026-07-02 공블_422",
+   "published": true,
+   "pubDate": "2026-10-13"
+  },
+  "공블_481": {
+   "main": "스터디카페 키오스크",
+   "vol": 350,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "무인 키오스크",
+     "rank": "30위 밖",
+     "vol": 570
+    }
+   ],
+   "best": null,
+   "naverTitle": "스터디카페 키오스크, 무인 키오스크가 매장에 진짜 필요하나?",
+   "titleDiffers": false,
+   "sameKwPosts": "10위 2026-09-24 공블_457",
+   "published": true,
+   "pubDate": "2026-10-15"
+  },
+  "공블_480": {
+   "main": "전기기능사 시험일정",
+   "vol": 13800,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음 · 보조 '전기기능사 실기 접수' 4위 (25건)",
+   "subs": [
+    {
+     "kw": "전기기능사 실기",
+     "rank": "30위 밖",
+     "vol": 4950
+    },
+    {
+     "kw": "전기기능사 실기 접수",
+     "rank": "4위",
+     "vol": 25
+    }
+   ],
+   "best": null,
+   "naverTitle": "전기기능사 시험일정 2026년 11월 실기 접수 일정 총정리",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-10-16"
+  },
+  "공블_477": {
+   "main": "무인 키즈카페 창업",
+   "vol": 180,
+   "lowVolume": false,
+   "rank": "7위",
+   "rankNum": 7,
+   "measured": "2026-12-23",
+   "grade": "good",
+   "gradeLabel": "효과 있음",
+   "verdictNote": "효과 있음",
+   "subs": [
+    {
+     "kw": "키즈카페 창업 비용",
+     "rank": "8위",
+     "vol": 300
+    },
+    {
+     "kw": "무인 키즈카페",
+     "rank": "30위 밖",
+     "vol": 12570
+    }
+   ],
+   "best": {
+    "kw": "무인 키즈카페 창업",
+    "rank": "7위",
+    "vol": 180
+   },
+   "naverTitle": "무인 키즈카페 창업 비용은 줄이고, 운영 효율과 매출 늘리는 방법",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-10-20"
+  },
+  "공블_476": {
+   "main": "영수증 프린터",
+   "vol": 1110,
+   "lowVolume": false,
+   "rank": "17위",
+   "rankNum": 17,
+   "measured": "2026-12-23",
+   "grade": "mid",
+   "gradeLabel": "보통",
+   "verdictNote": "보통 · 보조 '키오스크 영수증 프린터' 2위 (10건)",
+   "subs": [
+    {
+     "kw": "키오스크 영수증 프린터",
+     "rank": "2위",
+     "vol": 10
+    },
+    {
+     "kw": "네이버 리뷰",
+     "rank": "30위 밖",
+     "vol": 359080
+    }
+   ],
+   "best": null,
+   "naverTitle": "스터디카페 키오스크 영수증 프린터, 네이버 리뷰 어떻게 받을까",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-10-21"
+  },
+  "공블_482": {
+   "main": "스터디카페 청소년 출입",
+   "vol": 10,
+   "lowVolume": true,
+   "rank": "1위",
+   "rankNum": 1,
+   "measured": "2026-12-23",
+   "grade": "lowvol",
+   "gradeLabel": "효과 있음(검색량 적음)",
+   "verdictNote": "효과 있음(검색량 적음)",
+   "subs": [
+    {
+     "kw": "청소년 출입 제한",
+     "rank": "8위",
+     "vol": 10
+    },
+    {
+     "kw": "무인독서실 심야",
+     "rank": "1위",
+     "vol": 10
+    }
+   ],
+   "best": null,
+   "naverTitle": "스터디카페, 무인 독서실 매출 잡는 청소년 출입 제한 및 심야 관리",
+   "titleDiffers": true,
+   "sameKwPosts": "19위 2026-05-13 공블_402",
+   "published": true,
+   "pubDate": "2026-10-22"
+  },
+  "공블_483": {
+   "main": "배리어프리 키오스크",
+   "vol": 710,
+   "lowVolume": false,
+   "rank": "1위",
+   "rankNum": 1,
+   "measured": "2026-12-23",
+   "grade": "good",
+   "gradeLabel": "효과 있음",
+   "verdictNote": "효과 있음",
+   "subs": [
+    {
+     "kw": "배리어프리 키오스크 의무화",
+     "rank": "7위",
+     "vol": 60
+    },
+    {
+     "kw": "베리어프리",
+     "rank": "9위",
+     "vol": 3500
+    }
+   ],
+   "best": {
+    "kw": "배리어프리 키오스크",
+    "rank": "1위",
+    "vol": 710
+   },
+   "naverTitle": "배리어프리 키오스크 의무화, 베리어프리 의미와 요즘 상황 알아보기",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-10-23"
+  },
+  "공블_478": {
+   "main": "파티룸 창업",
+   "vol": 140,
+   "lowVolume": false,
+   "rank": "8위",
+   "rankNum": 8,
+   "measured": "2026-12-23",
+   "grade": "good",
+   "gradeLabel": "효과 있음",
+   "verdictNote": "효과 있음",
+   "subs": [
+    {
+     "kw": "연습실 창업",
+     "rank": "20위",
+     "vol": 30
+    },
+    {
+     "kw": "스튜디오 창업",
+     "rank": "15위",
+     "vol": 40
+    }
+   ],
+   "best": {
+    "kw": "파티룸 창업",
+    "rank": "8위",
+    "vol": 140
+   },
+   "naverTitle": "파티룸 창업, 스튜디오, 연습실 24시 무인 운영하기 괜찮을까?",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-10-27"
+  },
+  "공블_473": {
+   "main": "무인 키오스크",
+   "vol": 570,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "키오스크 가격",
+     "rank": "30위 밖",
+     "vol": 840
+    },
+    {
+     "kw": "키오스크 렌탈",
+     "rank": "30위 밖",
+     "vol": 670
+    }
+   ],
+   "best": null,
+   "naverTitle": "무인 키오스크 살까? 가격, 렌탈 고민될 때! 무인 매장 창업 가이드",
+   "titleDiffers": true,
+   "sameKwPosts": "10위 2026-11-23 공블_497",
+   "published": true,
+   "pubDate": "2026-10-28"
+  },
+  "공블_486": {
+   "main": "신촌 스터디카페",
+   "vol": 910,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "디딤 워크라운지",
+     "rank": "14위",
+     "vol": 690
+    },
+    {
+     "kw": "신촌 카공",
+     "rank": "30위 밖",
+     "vol": 590
+    }
+   ],
+   "best": null,
+   "naverTitle": "신촌 스터디카페 추천! 카공하기 좋은 디딤 워크라운지 신촌점",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-10-29"
+  },
+  "공블_487": {
+   "main": "삼성카드 무이자 할부",
+   "vol": 3990,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "카드사 부분 무이자",
+     "rank": "30위 밖",
+     "vol": 30
+    },
+    {
+     "kw": "11월 무이자 할부",
+     "rank": "30위 밖",
+     "vol": 25
+    }
+   ],
+   "best": null,
+   "naverTitle": "삼성카드 무이자 할부, 카드사별 부분 무이자 11월 알아보기",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-10-30"
+  },
+  "공블_479": {
+   "main": "스터디카페 창업",
+   "vol": 990,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "카공 워크라운지",
+     "rank": "30위 밖",
+     "vol": 10
+    },
+    {
+     "kw": "관리형 독서실",
+     "rank": "30위 밖",
+     "vol": 51870
+    }
+   ],
+   "best": null,
+   "naverTitle": "스터디카페 창업, 카공 워크라운지부터 관리형 독서실까지 다양해요",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-02"
+  },
+  "공블_470": {
+   "main": "신림 스터디카페",
+   "vol": 470,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "웨이디 스터디카페",
+     "rank": "30위 밖",
+     "vol": 160
+    },
+    {
+     "kw": "신림 스터디룸",
+     "rank": "30위 밖",
+     "vol": 160
+    }
+   ],
+   "best": null,
+   "naverTitle": "신림 스터디카페 추천, 스터디룸부터 노트북까지 웨이디 스터디카페",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-04"
+  },
+  "공블_469": {
+   "main": "한국사능력검정 시험일정",
+   "vol": 15710,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "한국사능력검정시험 접수",
+     "rank": "15위",
+     "vol": 330
+    },
+    {
+     "kw": "81회 한국사",
+     "rank": "23위",
+     "vol": 380
+    }
+   ],
+   "best": null,
+   "naverTitle": "한국사능력검정 시험일정 81회 접수 일정 및, 2027년 일정 총정리",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-05"
+  },
+  "공블_474": {
+   "main": "영등포 관리형 스터디카페",
+   "vol": 10,
+   "lowVolume": true,
+   "rank": "1위",
+   "rankNum": 1,
+   "measured": "2026-12-23",
+   "grade": "lowvol",
+   "gradeLabel": "효과 있음(검색량 적음)",
+   "verdictNote": "효과 있음(검색량 적음)",
+   "subs": [
+    {
+     "kw": "영등포 스터디카페",
+     "rank": "30위 밖",
+     "vol": 260
+    },
+    {
+     "kw": "관리형 스터디카페",
+     "rank": "30위 밖",
+     "vol": 5800
+    }
+   ],
+   "best": null,
+   "naverTitle": "영등포 관리형 스터디카페 추천, 다움 몰입형 스터디카페",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-06"
+  },
+  "공블_468": {
+   "main": "무인당구장 창업",
+   "vol": 100,
+   "lowVolume": false,
+   "rank": "8위",
+   "rankNum": 8,
+   "measured": "2026-12-23",
+   "grade": "good",
+   "gradeLabel": "효과 있음",
+   "verdictNote": "효과 있음",
+   "subs": [
+    {
+     "kw": "무인당구장",
+     "rank": "7위",
+     "vol": 1190
+    },
+    {
+     "kw": "당구장 키오스크",
+     "rank": "4위",
+     "vol": 10
+    }
+   ],
+   "best": {
+    "kw": "무인당구장",
+    "rank": "7위",
+    "vol": 1190
+   },
+   "naverTitle": "무인당구장 창업할 때, 24시간 운영하려면 키오스크 필요할까요?",
+   "titleDiffers": true,
+   "sameKwPosts": "19위 2026-07-30 공블_433, 21위 2026-01-07 공블_345",
+   "published": true,
+   "pubDate": "2026-11-10"
+  },
+  "공블_496": {
+   "main": "수시 합격자 발표일",
+   "vol": 12520,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "정시 원서접수",
+     "rank": "30위 밖",
+     "vol": 60500
+    },
+    {
+     "kw": "수능 등급컷",
+     "rank": "30위 밖",
+     "vol": 173200
+    }
+   ],
+   "best": null,
+   "naverTitle": "2027 수능 정시 수시 합격자 발표일 및 원서접수 총정리_등급컷은?",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-12"
+  },
+  "공블_492": {
+   "main": "스터디카페 키오스크",
+   "vol": 350,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "무인 독서실 키오스크(30위 밖, 미측정)",
+     "rank": "",
+     "vol": null
+    },
+    {
+     "kw": "카공 라운지",
+     "rank": "30위 밖",
+     "vol": 90
+    }
+   ],
+   "best": null,
+   "naverTitle": "스터디카페 키오스크 모든 것: 24시 무인 독서실, 카공 라운지 카페 포함",
+   "titleDiffers": true,
+   "sameKwPosts": "10위 2026-09-24 공블_457",
+   "published": true,
+   "pubDate": "2026-11-13"
+  },
+  "공블_491": {
+   "main": "실내 테니스장 창업",
+   "vol": 20,
+   "lowVolume": true,
+   "rank": "8위",
+   "rankNum": 8,
+   "measured": "2026-12-23",
+   "grade": "lowvol",
+   "gradeLabel": "효과 있음(검색량 적음)",
+   "verdictNote": "효과 있음(검색량 적음)",
+   "subs": [
+    {
+     "kw": "실내테니스장",
+     "rank": "30위 밖",
+     "vol": 4430
+    },
+    {
+     "kw": "무인 체육시설",
+     "rank": "30위 밖",
+     "vol": 10
+    }
+   ],
+   "best": null,
+   "naverTitle": "실내 테니스장 창업 전에 알아둘것, 무인 실내 체육 스포츠 시설",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-17"
+  },
+  "공블_493": {
+   "main": "키오스크 없는 무인매장",
+   "vol": 10,
+   "lowVolume": true,
+   "rank": "1위",
+   "rankNum": 1,
+   "measured": "2026-12-23",
+   "grade": "lowvol",
+   "gradeLabel": "효과 있음(검색량 적음)",
+   "verdictNote": "효과 있음(검색량 적음)",
+   "subs": [
+    {
+     "kw": "QR PASS",
+     "rank": "13위",
+     "vol": 15
+    },
+    {
+     "kw": "무인매장 이용방법",
+     "rank": "1위",
+     "vol": 10
+    }
+   ],
+   "best": null,
+   "naverTitle": "키오스크 없는 무인 매장, 어떻게 이용할까? QR PASS 사용법",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-18"
+  },
+  "공블_471": {
+   "main": "부천 스터디카페",
+   "vol": 540,
+   "lowVolume": false,
+   "rank": "22위",
+   "rankNum": 22,
+   "measured": "2026-12-23",
+   "grade": "good",
+   "gradeLabel": "효과 있음",
+   "verdictNote": "효과 있음 (메인은 540건 22위, 보조 '부천시청역 스터디카페' 120건 6위)",
+   "subs": [
+    {
+     "kw": "부천시청역 스터디카페",
+     "rank": "6위",
+     "vol": 120
+    },
+    {
+     "kw": "봄날 스터디카페",
+     "rank": "6위",
+     "vol": 550
+    }
+   ],
+   "best": {
+    "kw": "부천시청역 스터디카페",
+    "rank": "6위",
+    "vol": 120
+   },
+   "naverTitle": "부천 스터디카페 추천, 쾌적한 부천시청역 봄날 스터디카페",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-20"
+  },
+  "공블_497": {
+   "main": "스터디카페 스터디룸",
+   "vol": 300,
+   "lowVolume": false,
+   "rank": "14위",
+   "rankNum": 14,
+   "measured": "2026-12-23",
+   "grade": "mid",
+   "gradeLabel": "보통",
+   "verdictNote": "보통 · 보조 '스터디룸 키오스크' 1위 (10건)",
+   "subs": [
+    {
+     "kw": "스터디룸 예약",
+     "rank": "14위",
+     "vol": 140
+    },
+    {
+     "kw": "스터디룸 키오스크",
+     "rank": "1위",
+     "vol": 10
+    }
+   ],
+   "best": null,
+   "naverTitle": "스터디카페 스터디룸, 무인 키오스크로 직접 보고 예약 결제하세요",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-23"
+  },
+  "공블_498": {
+   "main": "독서실 1인실 가격",
+   "vol": 25,
+   "lowVolume": true,
+   "rank": "1위",
+   "rankNum": 1,
+   "measured": "2026-12-23",
+   "grade": "good",
+   "gradeLabel": "효과 있음",
+   "verdictNote": "효과 있음 (메인은 25건 1위, 보조 '관리형 독서실 가격' 1530건 1위)",
+   "subs": [
+    {
+     "kw": "관리형 독서실 가격",
+     "rank": "1위",
+     "vol": 1530
+    },
+    {
+     "kw": "독서실 한달 비용",
+     "rank": "1위",
+     "vol": 50
+    }
+   ],
+   "best": {
+    "kw": "관리형 독서실 가격",
+    "rank": "1위",
+    "vol": 1530
+   },
+   "naverTitle": "독서실 1인실 가격, 관리형 독서실 한달 평균 비용까지 알아보기",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-25"
+  },
+  "공블_499": {
+   "main": "워크라운지 창업",
+   "vol": 10,
+   "lowVolume": true,
+   "rank": "2위",
+   "rankNum": 2,
+   "measured": "2026-12-23",
+   "grade": "lowvol",
+   "gradeLabel": "효과 있음(검색량 적음)",
+   "verdictNote": "효과 있음(검색량 적음)",
+   "subs": [
+    {
+     "kw": "스터디카페 무인 운영",
+     "rank": "6위",
+     "vol": 10
+    },
+    {
+     "kw": "카공 창업",
+     "rank": "30위 밖",
+     "vol": 10
+    }
+   ],
+   "best": null,
+   "naverTitle": "워크라운지 창업, 스터디카페 무인 운영, 모든 것 알아보기",
+   "titleDiffers": true,
+   "sameKwPosts": "7위 2026-12-22 공블_506",
+   "published": true,
+   "pubDate": "2026-11-26"
+  },
+  "공블_467": {
+   "main": "창원 스터디카페",
+   "vol": 520,
+   "lowVolume": false,
+   "rank": "3위",
+   "rankNum": 3,
+   "measured": "2026-12-23",
+   "grade": "good",
+   "gradeLabel": "효과 있음",
+   "verdictNote": "효과 있음",
+   "subs": [
+    {
+     "kw": "창원 관리형 독서실",
+     "rank": "7위",
+     "vol": 660
+    },
+    {
+     "kw": "브레인루프",
+     "rank": "1위",
+     "vol": 45
+    }
+   ],
+   "best": {
+    "kw": "창원 스터디카페",
+    "rank": "3위",
+    "vol": 520
+   },
+   "naverTitle": "창원 스터디카페 추천! 관리형 독서실, 24시 운영하는 브레인루프",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-27"
+  },
+  "공블_501": {
+   "main": "카드사 무이자 할부",
+   "vol": 230,
+   "lowVolume": false,
+   "rank": "8위",
+   "rankNum": 8,
+   "measured": "2026-12-23",
+   "grade": "good",
+   "gradeLabel": "효과 있음",
+   "verdictNote": "효과 있음",
+   "subs": [
+    {
+     "kw": "12월 무이자 할부",
+     "rank": "7위",
+     "vol": 100
+    },
+    {
+     "kw": "삼성 부분 무이자",
+     "rank": "2위",
+     "vol": 15
+    }
+   ],
+   "best": {
+    "kw": "12월 무이자 할부",
+    "rank": "7위",
+    "vol": 100
+   },
+   "naverTitle": "2026년 12월 카드사 무이자 할부 정리_삼성 부분 무이자까지",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-11-30"
+  },
+  "공블_502": {
+   "main": "무인매장 운영",
+   "vol": 10,
+   "lowVolume": true,
+   "rank": "16위",
+   "rankNum": 16,
+   "measured": "2026-12-23",
+   "grade": "mid",
+   "gradeLabel": "보통",
+   "verdictNote": "보통 · 보조 '무인매장 예약' 6위 (10건)",
+   "subs": [
+    {
+     "kw": "무인매장 창업",
+     "rank": "30위 밖",
+     "vol": 330
+    },
+    {
+     "kw": "무인매장 예약",
+     "rank": "6위",
+     "vol": 10
+    }
+   ],
+   "best": null,
+   "naverTitle": "무인매장 창업, 운영 꿀팁! 결제 예약 빠르게 확인 가능해요",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-12-02"
+  },
+  "공블_500": {
+   "main": "무인탁구장 창업",
+   "vol": 60,
+   "lowVolume": true,
+   "rank": "4위",
+   "rankNum": 4,
+   "measured": "2026-12-23",
+   "grade": "lowvol",
+   "gradeLabel": "효과 있음(검색량 적음)",
+   "verdictNote": "효과 있음(검색량 적음)",
+   "subs": [
+    {
+     "kw": "무인탁구장 키오스크",
+     "rank": "30위 밖",
+     "vol": 10
+    },
+    {
+     "kw": "24시 무인탁구장",
+     "rank": "30위 밖",
+     "vol": 65
+    }
+   ],
+   "best": null,
+   "naverTitle": "무인탁구장 창업 어디까지 왔나? 무인 키오스크 24시 운영",
+   "titleDiffers": true,
+   "sameKwPosts": "13위 2026-09-18 공블_453, 19위 2026-07-02 공블_422",
+   "published": true,
+   "pubDate": "2026-12-03"
+  },
+  "공블_508": {
+   "main": "카공카페 창업",
+   "vol": 10,
+   "lowVolume": true,
+   "rank": "5위",
+   "rankNum": 5,
+   "measured": "2026-12-23",
+   "grade": "lowvol",
+   "gradeLabel": "효과 있음(검색량 적음)",
+   "verdictNote": "효과 있음(검색량 적음)",
+   "subs": [
+    {
+     "kw": "워크라운지 창업",
+     "rank": "30위 밖",
+     "vol": 10
+    },
+    {
+     "kw": "카공카페",
+     "rank": "30위 밖",
+     "vol": 5220
+    }
+   ],
+   "best": null,
+   "naverTitle": "카공카페 워크라운지 24시 창업할 때, 키오스크 필요할까요?",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-12-07"
+  },
+  "공블_505": {
+   "main": "공무원 시험일정",
+   "vol": 3460,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "bad",
+   "gradeLabel": "효과 없음",
+   "verdictNote": "효과 없음",
+   "subs": [
+    {
+     "kw": "큐넷 시험일정",
+     "rank": "30위 밖",
+     "vol": 22080
+    },
+    {
+     "kw": "2027 공무원 시험",
+     "rank": "30위 밖",
+     "vol": 3650
+    }
+   ],
+   "best": null,
+   "naverTitle": "2027 공무원 시험일정 총정리, 큐넷 자격증 일정 확인방법",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-12-10"
+  },
+  "공블_509": {
+   "main": "네이버 플레이스 등록",
+   "vol": 18680,
+   "lowVolume": false,
+   "rank": "6위",
+   "rankNum": 6,
+   "measured": "2026-12-23",
+   "grade": "pending",
+   "gradeLabel": "판단 전",
+   "verdictNote": "판단 전 (12/16 발행, 발행한 지 2주 안 됨. 지금 6위, 월 18,680건)",
+   "subs": [
+    {
+     "kw": "스마트플레이스 등록",
+     "rank": "6위",
+     "vol": 520
+    },
+    {
+     "kw": "플레이스 매장 등록",
+     "rank": "1위",
+     "vol": 10
+    }
+   ],
+   "best": {
+    "kw": "네이버 플레이스 등록",
+    "rank": "6위",
+    "vol": 18680
+   },
+   "naverTitle": "네이버 플레이스 매장 등록 방법, 신청부터 변경까지! (스마트플레이스)",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-12-16"
+  },
+  "공블_512": {
+   "main": "네이버 스마트콜",
+   "vol": 1010,
+   "lowVolume": false,
+   "rank": "1위",
+   "rankNum": 1,
+   "measured": "2026-12-23",
+   "grade": "pending",
+   "gradeLabel": "판단 전",
+   "verdictNote": "판단 전 (12/17 발행, 발행한 지 2주 안 됨. 지금 1위, 월 1,010건)",
+   "subs": [
+    {
+     "kw": "스마트콜 ARS",
+     "rank": "2위",
+     "vol": 10
+    },
+    {
+     "kw": "네이버 ARS",
+     "rank": "11위",
+     "vol": 10
+    }
+   ],
+   "best": {
+    "kw": "네이버 스마트콜",
+    "rank": "1위",
+    "vol": 1010
+   },
+   "naverTitle": "네이버 스마트콜 ARS 전화 자동으로 안내하기_스마트 플레이스",
+   "titleDiffers": true,
+   "sameKwPosts": "24위 2026-08-19 공블_439, 27위 2026-01-15 공블_350",
+   "published": true,
+   "pubDate": "2026-12-17"
+  },
+  "공블_504": {
+   "main": "스터디카페 창업",
+   "vol": 990,
+   "lowVolume": false,
+   "rank": "30위 밖",
+   "rankNum": null,
+   "measured": "2026-12-23",
+   "grade": "pending",
+   "gradeLabel": "판단 전",
+   "verdictNote": "판단 전 (12/18 발행, 발행한 지 2주 안 됨. 지금 30위 밖, 월 990건) · 보조 '무인독서실 창업' 7위 (10건)",
+   "subs": [
+    {
+     "kw": "무인독서실 창업",
+     "rank": "7위",
+     "vol": 10
+    },
+    {
+     "kw": "키오스크 업체",
+     "rank": "16위",
+     "vol": 70
+    }
+   ],
+   "best": null,
+   "naverTitle": "스터디카페, 무인독서실 창업 후 겪는 일! 키오스크 업체로 해결하세요",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-12-18"
+  },
+  "공블_506": {
+   "main": "스터디카페 앱",
+   "vol": 40,
+   "lowVolume": true,
+   "rank": "16위",
+   "rankNum": 16,
+   "measured": "2026-12-23",
+   "grade": "pending",
+   "gradeLabel": "판단 전",
+   "verdictNote": "판단 전 (12/22 발행, 발행한 지 2주 안 됨. 지금 16위, 월 40건)",
+   "subs": [
+    {
+     "kw": "워크라운지 창업",
+     "rank": "7위",
+     "vol": 10
+    },
+    {
+     "kw": "카공 카페 창업",
+     "rank": "30위 밖",
+     "vol": 10
+    }
+   ],
+   "best": null,
+   "naverTitle": "스터디카페 앱, 워크라운지 창업 준비할 때 이렇게 이용하세요",
+   "titleDiffers": true,
+   "sameKwPosts": "",
+   "published": true,
+   "pubDate": "2026-12-22"
+  },
+  "공블_511": {
+   "main": "네이버 영수증리뷰 쓰는법",
+   "vol": 4700,
+   "lowVolume": false,
+   "rank": "",
+   "rankNum": null,
+   "measured": "",
+   "grade": "planned",
+   "gradeLabel": "예정",
+   "verdictNote": "발행 전",
+   "subs": [],
+   "best": null,
+   "naverTitle": "",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": false,
+   "pubDate": "2026-12-24"
+  },
+  "공블_510": {
+   "main": "카카오맵 매장 등록",
+   "vol": 230,
+   "lowVolume": false,
+   "rank": "",
+   "rankNum": null,
+   "measured": "",
+   "grade": "planned",
+   "gradeLabel": "예정",
+   "verdictNote": "발행 전",
+   "subs": [],
+   "best": null,
+   "naverTitle": "",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": false,
+   "pubDate": "2026-12-25"
+  },
+  "공블_513": {
+   "main": "창원 스터디카페",
+   "vol": 520,
+   "lowVolume": false,
+   "rank": "",
+   "rankNum": null,
+   "measured": "",
+   "grade": "planned",
+   "gradeLabel": "예정",
+   "verdictNote": "발행 전",
+   "subs": [],
+   "best": null,
+   "naverTitle": "",
+   "titleDiffers": false,
+   "sameKwPosts": "3위 2026-11-27 공블_467",
+   "published": false,
+   "pubDate": "2026-12-28"
+  },
+  "공블_507": {
+   "main": "장안동 스터디카페",
+   "vol": 280,
+   "lowVolume": false,
+   "rank": "",
+   "rankNum": null,
+   "measured": "",
+   "grade": "planned",
+   "gradeLabel": "예정",
+   "verdictNote": "발행 전",
+   "subs": [],
+   "best": null,
+   "naverTitle": "",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": false,
+   "pubDate": "2026-12-29"
+  },
+  "공블_514": {
+   "main": "송도 짐보관",
+   "vol": 50,
+   "lowVolume": true,
+   "rank": "",
+   "rankNum": null,
+   "measured": "",
+   "grade": "planned",
+   "gradeLabel": "예정",
+   "verdictNote": "발행 전",
+   "subs": [],
+   "best": null,
+   "naverTitle": "",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": false,
+   "pubDate": "2026-12-30"
+  },
+  "공블_515": {
+   "main": "삼성카드 무이자 할부",
+   "vol": 3990,
+   "lowVolume": false,
+   "rank": "",
+   "rankNum": null,
+   "measured": "",
+   "grade": "planned",
+   "gradeLabel": "예정",
+   "verdictNote": "발행 전",
+   "subs": [
+    {
+     "kw": "무이자 할부(발행 전, 미측정)",
+     "rank": "",
+     "vol": null
+    }
+   ],
+   "best": null,
+   "naverTitle": "",
+   "titleDiffers": false,
+   "sameKwPosts": "",
+   "published": false,
+   "pubDate": "2026-12-31"
+  }
+ },
+ "lowVolumePlanned": [
+  {
+   "no": "공블_514",
+   "kw": "송도 짐보관",
+   "vol": 50,
+   "date": "2026-12-30"
+  }
+ ]
+}

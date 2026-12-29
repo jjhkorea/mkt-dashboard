@@ -97,9 +97,10 @@ th .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right
 .h2row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .mini{display:flex;gap:3px;flex:0 0 auto;margin-top:2px}
 .mini button{border:0;background:none;cursor:pointer;font-family:inherit;
-  width:26px;height:16px;border-radius:99px;font-size:9px;font-weight:700;
-  color:#c3c7cf;background:#f1f2f5;letter-spacing:-.02em;padding:0;line-height:16px}
-.mini button.on{background:#c9ccd3;color:#fff}
+  min-width:26px;height:18px;border-radius:99px;font-size:10px;font-weight:700;
+  color:#8a909c;background:#f1f2f5;letter-spacing:-.02em;padding:0 8px;line-height:18px;
+  white-space:nowrap}
+.mini button.on{background:#6b7280;color:#fff}
 
 /* 캘린더 — 아사나식 기간 막대 */
 .calbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
@@ -145,24 +146,28 @@ th .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right
 .bar{border:0;cursor:pointer;font-family:inherit;text-align:left;
   background:#f3f0ff;color:#5b21b6;border-left:3px solid var(--pri);
   border-radius:5px;padding:7px 10px;font-size:11.5px;font-weight:600;line-height:1.35;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 4px;min-width:0}
+  overflow:hidden;margin:0 4px;min-width:0}
 .bar:hover{filter:brightness(.97)}
-.bar.done{background:#ecfdf5;color:#047857;border-left-color:var(--up)}
+.bar.done{background:#f4f5f7;color:#343a46;border-left-color:#98a0ae}
 .bar.late{background:#fef2f2;color:#b91c1c;border-left-color:var(--dn)}
+.bar.unk{background:#fff8e8;color:#7a5a12;border-left-color:#d79a1f;border-left-style:dashed}
 .bar.hold{background:#f6f7f9;color:#6b7280;border-left-color:#aab0be;
   border-left-style:dashed}
 .bar.hold .kw{color:#8b92a0}
-/* 상담이 붙은 글만 색을 또렷하게 — 나머지는 옅게 깐다 */
-.bar.nolead{opacity:.42}
-.bar.nolead:hover{opacity:.85}
 .bar .dot{font-weight:800;opacity:.72;margin-right:4px}
 /* 제목은 왼쪽, 대표 키워드는 오른쪽 끝 — 막대 양쪽을 채운다 */
 .bar{display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.lane{align-items:stretch}
 .bar .ttl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap}
-.bar .kw{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:600;
-  opacity:.62;letter-spacing:0;max-width:40%;overflow:hidden;
-  text-overflow:ellipsis;white-space:nowrap}
+.bar .kw{flex:0 1 auto;font-style:normal;font-size:10.5px;font-weight:600;
+  opacity:.78;letter-spacing:0;max-width:54%;white-space:normal;
+  line-height:1.25;text-align:right;word-break:keep-all}
+.gtag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:99px;
+  font-size:10px;font-weight:700;white-space:nowrap;color:#fff;background:#98a0ae}
+.gtag.g-good{background:#0f9d58} .gtag.g-lowvol{background:#5b8def}
+.gtag.g-mid{background:#d79a1f} .gtag.g-bad{background:#d2504a}
+.gtag.g-pending{background:#98a0ae}
 
 /* 모달 */
 .sheet{position:fixed;inset:0;background:rgba(26,29,41,.4);display:none;
@@ -175,6 +180,29 @@ th .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right
 .meta{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:12px;
   margin-bottom:12px}
 .meta dt{color:var(--dim)} .meta dd{margin:0;font-weight:600}
+/* 키워드 성적 — 다섯 가지. "검색량 적음"은 효과 있음과 같은 색을 쓰지 않는다 */
+.gd{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.gd.good{background:#1f9e86}
+.gd.lowvol{background:#d99021}
+.gd.mid{background:#6b7a99}
+.gd.bad{background:#d4504a}
+.gd.pending{background:#aab0be}
+.gl{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--dim)}
+/* 막대 오른쪽 키워드는 성적 색으로 쓴다 — 멀리서도 구분되게 */
+.bar .kw .gd{margin-left:5px;vertical-align:middle;box-shadow:0 0 0 1.5px #fff}
+.bar .kw.g-good{color:#17826e}
+.bar .kw.g-lowvol{color:#b87a10}
+.bar .kw.g-mid{color:#53648a}
+.bar .kw.g-bad{color:#c43b35}
+.bar .kw.g-pending{color:#79818f}
+.kwbox{margin:10px 0 0;padding:11px 13px;border:1px solid var(--line);border-radius:9px}
+.kwbox .hd{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;
+  color:var(--ink);margin-bottom:7px}
+.kwbox .r{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:12px}
+.kwbox .r span{color:var(--dim)}
+.kwbox .r b{color:var(--ink);font-weight:600;text-align:right}
+.kwbox .sm{margin-top:7px;font-size:11px;color:var(--dim);line-height:1.5}
+.warn{color:#d4504a;font-weight:700}
 .kwc{display:inline-flex;align-items:baseline;gap:5px;background:var(--bg);
   border:1px solid var(--line);border-radius:6px;padding:3px 7px;margin:0 4px 4px 0;
   font-size:11.5px;font-weight:600}
@@ -224,13 +252,24 @@ th .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right
       <button class="btn" id="calScopeBtn">3주</button>
       <span class="sub" id="calRange"></span>
       <div class="lg">
-        <span>막대 = 착수일 → 발행일</span><span><i style="background:var(--up)"></i>발행함</span>
+        <span>막대 = 착수일 → 발행일</span><span><i style="background:#98a0ae"></i>발행함</span>
         <span><i style="background:var(--pri)"></i>예정</span>
         <span><i style="background:var(--dn)"></i>지남</span>
+        <span><i style="background:#d79a1f"></i>발행 확인 전</span>
         <span><i style="background:#aab0be"></i>보류</span>
-        <span style="opacity:.42"><i style="background:var(--up)"></i>상담 없음</span>
       </div>
     </div>
+    <!-- 키워드 성적 범례 — 막대 오른쪽 끝의 동그라미 색이 이것이다 -->
+    <div class="calbar" id="kwLegend">
+      <span class="sub">키워드 성적</span>
+      <span class="gl"><b class="gtag g-good">효과 있음</b></span>
+      <span class="gl"><b class="gtag g-lowvol">효과 있음(검색량 적음)</b></span>
+      <span class="gl"><b class="gtag g-mid">보통</b></span>
+      <span class="gl"><b class="gtag g-bad">효과 없음</b></span>
+      <span class="gl"><b class="gtag g-pending">판단 전</b></span>
+      <span class="sub" id="kwLegendNote"></span>
+    </div>
+    <div class="kwbox" id="orphans" style="margin:0 0 10px"></div>
     <div class="calbox">
       <div class="dow"><div class="we">일</div><div>월</div><div>화</div><div>수</div>
         <div>목</div><div>금</div><div class="we">토</div></div>
@@ -239,8 +278,10 @@ th .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right
 
     <div class="card" style="margin-top:14px">
       <div class="h2row"><div>
-        <h2>쓴 키워드</h2>
-        <div class="note" id="kwNote">검색광고 월 검색량 · 공블 제목에 마지막으로 쓴 날 기준</div>
+        <h2>글에 나온 다른 말</h2>
+        <div class="note" id="kwNote">글에 나온 말을 자동으로 주운 것입니다.
+          목표로 잡은 말은 캘린더 막대와 글 상세에 있습니다 ·
+          검색광고 월 검색량 · 공블 제목에 마지막으로 쓴 날 기준</div>
       </div><div class="mini" id="kwScopeBtn"></div></div>
       <div class="calbar" id="kwFilter" style="margin-bottom:8px"></div>
       <div style="overflow-x:auto;max-height:420px"><table id="kwTable"></table></div>
@@ -289,16 +330,55 @@ th .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right
 const F = n => (n ?? 0).toLocaleString('ko-KR');
 const CHC = { '블로그':'var(--blog)', '카페':'var(--cafe)', '체험단':'var(--viral)' };
 const TIER = { recent:['최근','on'], m3:['3개월','g3'], m6:['6개월','g6'], y1:['1년','g1'] };
-let D = null, KW = null, kwTier = 'all', kwScope = 'core', CAL3 = true, MIXS = '14m', QLINE = false;
+let D = null, KW = null, TG = null, FX = null, kwTier = 'all', kwScope = 'core', CAL3 = true, MIXS = '14m', QLINE = false;
 
 Promise.all([
   fetch('data.json?t='+Date.now()).then(r => r.json()),
-  fetch('keywords.json?t='+Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)
-]).then(([d, k]) => { D = d; KW = k; init(); });
+  fetch('keywords.json?t='+Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+  fetch('targets.json?t='+Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+  fetch('fixes.json?t='+Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)
+]).then(([d, k, t, f]) => { D = d; KW = k; TG = t; FX = f; applyFixes(); init(); });
+
+/* 시트는 고치지 않고 화면에서만 바로잡는다 (실장 판정 2026-12-24) */
+function applyFixes(){
+  if (!FX?.patch || !D?.calendar) return;
+  D.calendar.forEach(e => {
+    const p = FX.patch[e.no];
+    if (!p) return;
+    if (p.published != null) e.published = p.published;
+    if (p.date) e.date = p.date;
+    if (p.start) e.start = p.start;
+    if (p.hold != null) e.hold = p.hold;
+    if (p.memo) e.memo = p.memo;
+    e._unk = !!p.unconfirmed;          // 발행했는지 아직 확인 못 한 글
+    // 발행은 됐지만 키워드 표가 아직 '예정'으로 남은 글 — 성적 딱지만 화면에서 맞춘다
+    if (p.grade && TG?.byPost?.[e.no]) {
+      TG.byPost[e.no].grade = p.grade;
+      TG.byPost[e.no].gradeLabel = p.gradeLabel || TG.byPost[e.no].gradeLabel;
+      if (p.rank !== undefined) TG.byPost[e.no].rank = p.rank;
+    }
+    if (p.link) e.link = p.link;
+    if (p.logNo) e.logNo = p.logNo;
+    e._flag = p.flag || '';
+    e._fixNote = p.note || '';
+    e._skipGrade = !!p.skipGrade;
+  });
+  // 시트에 아직 줄이 없는 예정 글 — 화면에만 얹는다
+  (FX.add || []).forEach(a => {
+    if (D.calendar.some(e => e.no === a.no)) return;
+    D.calendar.push({ logNo:'', link:'', start:'', published:false, hold:false, memo:'',
+      cls:'', owner:'', status:'', sheetDate:'', dateSrc:'fixes', ...a,
+      _flag: a.flag || '', _fixNote: a.note || '', _skipGrade: false, _unk: false, _added: true });
+  });
+}
+
+/* 그 글의 목표 키워드 — 사람이 정한 값이 먼저다. 자동 추출은 이 값을 덮지 않는다.
+   통째 파일로 묶으면 init()이 바로 돌기 때문에 function 선언으로 둔다 */
+function tgOf(no){ return TG?.byPost?.[no] || null; }
 
 function init(){
   document.getElementById('sub').innerHTML =
-    `집계 기준 ${D.asOf} · 생성 ${D.builtAt}` +
+    `오늘 ${iso(new Date())} · 자료 모은 날 ${D.asOf} · 만든 때 ${D.builtAt}` +
     (D.ga?.lastDate ? ` · 유입 ${D.ga.lastDate}까지` : '') +
     (D.gaStale ? ` <b style="color:var(--dn)">※ ${esc(D.gaStale)}</b>` : '');
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
@@ -313,7 +393,7 @@ function init(){
     csb.textContent = CAL3 ? '3주' : '전체';
     csb.classList.toggle('on', !CAL3);
     drawCal();
-    setTimeout(scrollToday, 40);
+    setTimeout(scrollToday, 200);
   };
   /* 보는 기간 — 90일·14개월·연도 중에서 고른다. 고르면 막대와 업종 표가 같이 바뀐다 */
   const msb = document.getElementById('mixScopeSel');
@@ -336,13 +416,35 @@ function init(){
   };
   document.getElementById('sheet').onclick = e => {
     if (e.target.id === 'sheet') closeSheet(); };
+  const ln = document.getElementById('kwLegendNote');
+  if (ln) ln.innerHTML = TG
+    ? `순위는 ${TG.measured} 비로그인 블로그탭 30위까지 · 검색량은 검색광고 지난달 PC+모바일`
+      + `<b style="color:var(--dn)"> · 막대를 누르면 자세히 보입니다</b>`
+    : '<b style="color:var(--dn)">targets.json을 못 읽었습니다</b>';
+  drawOrphans();
   drawCal(); drawPerf(); drawKw();
   setTimeout(scrollToday, 60);
 }
 
+/* 캘린더에 맞는 줄이 없는 발행 글 — 상담 수가 사라지지 않게 따로 보여 준다 */
+function drawOrphans(){
+  const box = document.getElementById('orphans');
+  const list = FX?.orphanLeads || [];
+  if (!box) return;
+  if (!list.length){ box.style.display = 'none'; return; }
+  const tot = list.reduce((s,x) => s + (x.leads||0), 0);
+  box.innerHTML = `<details><summary class="hd warn" style="cursor:pointer;list-style:revert">
+      캘린더에 없는 발행 글 ${list.length}건 · 상담 ${F(tot)}건 <span style="font-weight:400">(눌러서 보기)</span></summary>
+    <div class="sm">시트에 맞는 줄이 없어 글과 이어 붙이지 못했습니다. 새 줄을 만들지는 정해지면 넣습니다.</div>
+    ${list.map(x => `<div class="r"><span>${esc(x.title || x.logNo)}${
+      x.date ? ' · '+esc(x.date) : ''}</span>
+      <b>상담 ${F(x.leads)}건</b></div>
+      ${x.note ? `<div class="sm" style="margin-top:0">${esc(x.note)}</div>` : ''}`).join('')}</details>`;
+}
+
 /* ── 캘린더: 착수일~발행일 기간 막대 (아사나식) ── */
 function drawCal(){
-  const today = D.asOf;
+  const today = iso(new Date());
   const ev = D.calendar.map(e => ({
     ...e,
     s: e.start && e.start <= e.date ? e.start : e.date,   // 착수일이 뒤면 발행일만
@@ -406,20 +508,35 @@ function drawCal(){
         L.map(b => {
           // 보류는 밀린 게 아니라 멈춰 세운 것 — late로 묶지 않는다
           const cls = b.hold ? 'hold'
-                    : b.published ? 'done' : (b.e < today ? 'late' : '');
+                    : b.published ? 'done'
+                    : b._unk ? 'unk' : (b.e < today ? 'late' : '');
           const days = Math.round((new Date(b.e) - new Date(b.s))/86400000) + 1;
           const lead = D.leads?.byPost?.[b.no]?.total || 0;   // 상담 없으면 옅게
-          // 막대 오른쪽 끝은 비워두지 않는다 — 그 글의 대표 키워드를 붙인다
-          const kw = (KW?.byPost?.[b.no] || [])[0];
+          // 막대 오른쪽 끝에는 목표 키워드와 성적 동그라미만 — 자세한 건 눌러서 본다
+          const t = tgOf(b.no);
+          const autoKw = (KW?.byPost?.[b.no] || [])[0];
+          const mainKw = t?.main || '';
           const tail = b.hold ? `<em class="kw">보류</em>`
-                     : kw ? `<em class="kw">${esc(kw.kw)}</em>`
+                     : b._flag ? `<em class="kw">${esc(b._flag)}</em>`
+                     : mainKw ? (() => {
+                         const show = t.grade && t.grade !== 'planned' && !b._skipGrade;
+                         const lab = show ? [t.gradeLabel, t.rank].filter(Boolean).join(' · ') : '';
+                         return `<em class="kw">${esc(mainKw)}${
+                           show ? `<b class="gtag g-${t.grade}">${esc(lab)}</b>` : ''}</em>`;
+                       })()
                      : (lead ? `<em class="kw">상담 ${lead}</em>` : '');
-          return `<button class="bar ${cls}${lead || b.hold ? '' : ' nolead'}" data-no="${b.no}"
-            style="grid-column:${b.c1+1}/${b.c2+2}"
-            title="${esc(b.title||'')} · ${b.s} → ${b.e} (${days}일)${
-              b.hold?` · ${esc(b.memo||'보류')}`:''}${lead?` · 상담 ${lead}건`:''}${kw?` · ${kw.kw}`:''}">
+          const tip = [esc(b.title||''), `${b.s} → ${b.e} (${days}일)`]
+            .concat(b.hold ? [esc(b.memo||'보류')] : [])
+            .concat(lead ? [`상담 ${lead}건`] : [])
+            .concat(mainKw ? [`${mainKw}${t.vol != null ? ` 월 ${F(t.vol)}건` : ''}${
+              t.rank ? ` · ${t.rank}` : ''} · ${t.gradeLabel}`] : [])
+            .concat(!mainKw && autoKw ? [`(목표 키워드 미지정) ${autoKw.kw}`] : [])
+            .join(' · ');
+          return `<button class="bar ${cls}" data-no="${b.no}"
+            style="grid-column:${b.c1+1}/${b.c2+2}" title="${tip}">
             <span class="ttl"><span class="dot">${
-              b.hold?'⏸':b.published?'●':'○'}</span>${esc(b.title || b.no)}</span>${tail}</button>`;
+              b.hold?'⏸':b.published?'●':'○'}</span>${
+              esc(t?.naverTitle || b.title || b.no)}</span>${tail}</button>`;
         }).join('') + `</div>`).join('')
         : `<div style="height:30px"></div>`) +
       `</div></div>`;
@@ -432,8 +549,11 @@ function dayIdx(ws, isoStr){
 }
 function scrollToday(){
   const sc = document.getElementById('scroll');
-  const el = sc.querySelector(`.wnum div[data-d="${D.asOf}"]`);
-  if (el) sc.scrollTop = Math.max(0, el.closest('.week').offsetTop - 110);
+  const el = sc.querySelector(`.wnum div[data-d="${iso(new Date())}"]`);
+  if (!el) return;
+  // offsetTop 은 기준 요소가 달라질 수 있어 실제 화면 위치로 잰다
+  const wk = el.closest('.week');
+  sc.scrollTop += wk.getBoundingClientRect().top - sc.getBoundingClientRect().top - 110;
 }
 function iso(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 
@@ -493,7 +613,9 @@ function leadList(l){
 function openSheet(no){
   const e = D.calendar.find(x => x.no === no); if (!e) return;
   const days = Math.floor((new Date(D.asOf) - new Date(e.date)) / 86400000);
-  const period = !e.published
+  const period = e.hold ? '보류'
+    : e._unk ? '발행 확인 전'
+    : !e.published
     ? (days < 0 ? `발행 예정 · ${-days}일 남음` : `예정일이 ${days}일 지남`)
     : (days === 0 ? '오늘 발행' : `발행 후 ${days}일`);
   const l = D.leads?.byPost?.[no];
@@ -508,17 +630,58 @@ function openSheet(no){
     : `<div class="win"><div class="wt">상담인입</div>
        <div class="sub">아직 매칭된 상담이 없습니다.</div></div>`;
   document.getElementById('sbox').innerHTML = `
-    <div class="no">${e.no}</div><h3>${esc(e.title || '(제목 없음)')}</h3>
+    <div class="no">${e.no}</div>
+    <h3>${esc(tgOf(no)?.naverTitle || e.title || '(제목 없음)')}</h3>
     <dl class="meta">
-      <dt>키워드</dt><dd>${kwOf(no)}</dd>
+      ${tgOf(no)?.titleDiffers && e.title
+        ? `<dt>시트 제목</dt><dd style="font-weight:400;color:var(--dim)">${esc(e.title)}</dd>` : ''}
       <dt>담당</dt><dd>${esc(e.owner || '-')}</dd>
-    </dl>${body}
+    </dl>
+    ${e._flag ? `<div class="kwbox"><div class="hd warn">${esc(e._flag)}</div>
+      <div class="sm">${esc(e._fixNote || '')}</div></div>` : ''}
+    ${e._skipGrade ? '' : tgBox(no)}
+    <div class="kwbox"><div class="hd">글에 나온 다른 말</div>
+      <div class="sm">목표로 잡은 말이 아니라, 글에 나온 말을 자동으로 주운 것입니다.</div>
+      <div style="margin-top:7px">${kwOf(no)}</div></div>
+    ${body}
     <div class="acts">
       ${e.link ? `<a href="${e.link}" target="_blank">글 보러가기</a>` : ''}
       <button onclick="closeSheet()">닫기</button></div>`;
   document.getElementById('sheet').classList.add('on');
 }
 function closeSheet(){ document.getElementById('sheet').classList.remove('on'); }
+
+/* 목표 키워드 상자 — 누르면 검색량, 순위, 잰 날짜, 상담 수가 여기 나온다 */
+function tgBox(no){
+  const t = tgOf(no);
+  if (!t) return `<div class="kwbox"><div class="hd">목표 키워드</div>
+    <div class="sm warn">아직 정하지 않았습니다. 네이버에 올라간 제목과 원고를 보고 정해야 합니다.</div></div>`;
+  const lead = D.leads?.byPost?.[no]?.total || 0;
+  const volTxt = t.vol == null ? '모름'
+    : `월 ${F(t.vol)}건${t.lowVolume ? ' <b style="color:#d99021">· 검색량 적음</b>' : ''}`;
+  const rankTxt = t.rank
+    ? `${t.rank} <span style="color:var(--dim);font-weight:400">(${t.measured} 잼)</span>`
+    : (t.published ? '미측정' : '발행 전이라 재지 않음');
+  const subs = (t.subs || []).filter(s => s.kw).map(s =>
+    `<span class="kwc">${esc(s.kw)}<i>${s.rank || ''}${
+      s.vol != null ? ' · 월 '+F(s.vol) : ''}</i></span>`).join('');
+  const best = t.best && t.best.kw && t.best.kw !== t.main
+    ? `<div class="r"><span>가장 잘 되는 말</span><b>${esc(t.best.kw)} ${
+        t.best.rank || ''}${t.best.vol != null ? ' · 월 '+F(t.best.vol) : ''}</b></div>` : '';
+  const note = t.verdictNote && t.verdictNote !== t.gradeLabel
+    ? `<div class="sm">${esc(t.verdictNote)}</div>` : '';
+  return `<div class="kwbox">
+    <div class="hd"><b class="gtag g-${t.grade}">${esc(t.gradeLabel)}</b></div>
+    <div class="r"><span>메인 키워드</span><b>${esc(t.main || '-')}</b></div>
+    <div class="r"><span>월 검색량</span><b>${volTxt}</b></div>
+    <div class="r"><span>네이버 블로그탭 순위</span><b>${rankTxt}</b></div>
+    ${best}
+    <div class="r"><span>연결된 상담</span><b>${lead ? F(lead)+'건' : '연결된 상담 없음'}</b></div>
+    ${t.sameKwPosts ? `<div class="sm">같은 말을 쓰는 우리 글 — ${esc(t.sameKwPosts)}</div>` : ''}
+    ${note}
+    ${subs ? `<div style="margin-top:8px">${subs}</div>` : ''}
+  </div>`;
+}
 
 /* ── 성과 ── */
 function drawPerf(){
@@ -845,8 +1008,8 @@ function drawKw(){
   const nCore = KW.used.filter(r => r.core).length;
 
   document.getElementById('kwScopeBtn').innerHTML =
-    `<button class="${kwScope==='core'?'on':''}" data-s="core" title="업종 키워드만 ${nCore}개">main</button>
-     <button class="${kwScope==='all'?'on':''}" data-s="all" title="전부 ${KW.used.length}개">all</button>`;
+    `<button class="${kwScope==='core'?'on':''}" data-s="core" title="업종 키워드만 ${nCore}개">업종 말</button>
+     <button class="${kwScope==='all'?'on':''}" data-s="all" title="전부 ${KW.used.length}개">전부</button>`;
   document.querySelectorAll('#kwScopeBtn button').forEach(b =>
     b.onclick = () => { kwScope = b.dataset.s; kwTier = 'all'; drawKw(); });
 
